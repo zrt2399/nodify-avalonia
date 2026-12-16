@@ -13,7 +13,14 @@ public partial class NodifyEditor : ILogicalScrollable
     /// The number of units scrolled per logical scroll step. Divided by
     /// <see cref="ViewportZoom"/> before use so the step is stable regardless of zoom.
     /// </summary>
-    public static double ScrollIncrement { get; set; } = 60d;
+    public static readonly StyledProperty<double> ScrollIncrementProperty =
+        AvaloniaProperty.Register<NodifyEditor, double>(nameof(ScrollIncrement), 60d);
+
+    public double ScrollIncrement
+    {
+        get => GetValue(ScrollIncrementProperty);
+        set => SetValue(ScrollIncrementProperty, value);
+    }
 
     private double _extentWidth;
     private double _extentHeight;

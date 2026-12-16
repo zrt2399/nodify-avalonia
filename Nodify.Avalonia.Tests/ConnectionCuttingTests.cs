@@ -132,7 +132,6 @@ public sealed class ConnectionCuttingTests
     public void RegisteredTemplatedCustomConnection_ParticipatesInPreviewAndCommandRemoval()
     {
         var previousTypes = new HashSet<Type>(NodifyEditor.CuttingConnectionTypes);
-        bool previousPreview = NodifyEditor.EnableCuttingLinePreview;
         object dataContext = new();
         object? removed = null;
         var custom = new CustomConnection
@@ -174,7 +173,7 @@ public sealed class ConnectionCuttingTests
         {
             NodifyEditor.CuttingConnectionTypes.Clear();
             NodifyEditor.CuttingConnectionTypes.Add(typeof(CustomConnection));
-            NodifyEditor.EnableCuttingLinePreview = true;
+            editor.EnableCuttingLinePreview = true;
 
             window.Show();
             editor.ApplyTemplate();
@@ -207,7 +206,6 @@ public sealed class ConnectionCuttingTests
             window.Close();
             NodifyEditor.CuttingConnectionTypes.Clear();
             NodifyEditor.CuttingConnectionTypes.UnionWith(previousTypes);
-            NodifyEditor.EnableCuttingLinePreview = previousPreview;
         }
     }
 

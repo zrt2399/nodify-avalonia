@@ -105,7 +105,7 @@
     </UserControl.Resources>
 
     <Grid>
-        <nodify:NodifyEditor ItemsSource="{Binding Shapes}"
+        <nodify:NodifyEditor EnableDraggingContainersOptimizations="False" EnableCuttingLinePreview="True" ItemsSource="{Binding Shapes}"
                              SelectedItems="{Binding SelectedShapes}"
                              Connections="{Binding Connections}"
                              Decorators="{Binding Decorators}"
@@ -122,6 +122,11 @@
                              GridCellSize="5"
                              Cursor="{Binding CanvasToolbar.SelectedTool, Converter={x:Static shapesconv:CanvasToolToCursorConverter.Instance}}"
                              x:Name="Editor">
+            <nodify:NodifyEditor.Styles>
+                <Style Selector="connections|PendingConnection">
+                    <Setter Property="HotKeysDisplayMode" Value="All" />
+                </Style>
+            </nodify:NodifyEditor.Styles>
             <nodify:NodifyEditor.DataTemplates>
                 <DataTemplate DataType="{x:Type local:EllipseViewModel}">
                     <Ellipse Stretch="Fill"

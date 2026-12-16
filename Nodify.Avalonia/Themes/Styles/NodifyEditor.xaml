@@ -173,7 +173,7 @@
                                 </connections:CuttingLine.RenderTransform>
                             </connections:CuttingLine>
 
-                            <avalonia:DecoratorsControl ItemsSource="{TemplateBinding Decorators}"
+                            <avalonia:DecoratorsControl x:Name="PART_DecoratorsHost" ItemsSource="{TemplateBinding Decorators}"
                                                      ItemTemplate="{TemplateBinding DecoratorTemplate}"
                                                      IsTabStop="False" ClipToBounds="False" 
                                                      ItemContainerTheme="{TemplateBinding DecoratorContainerTheme}">

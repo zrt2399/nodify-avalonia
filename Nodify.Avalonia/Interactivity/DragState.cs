@@ -38,7 +38,7 @@ namespace Nodify.Avalonia.Interactivity
         /// Indicates whether the element has a context menu associated with it.
         /// </summary>
         /// <remarks>This property is used to suppress the context menu when a drag interaction is performed using the right mouse button.</remarks>
-        protected virtual bool HasContextMenu => Element.ContextMenu != null;
+        protected virtual bool HasContextMenu => Element.ContextMenu != null || Element.ContextFlyout != null;
 
         /// <summary>
         /// Determines if the drag interaction can begin (see <see cref="OnBegin(RoutedEventArgs)"/>).
@@ -236,7 +236,8 @@ namespace Nodify.Avalonia.Interactivity
             // Suppress the context menu if the mouse moved beyond the defined drag threshold
             if (HasContextMenu && e is PointerReleasedEventArgs pre && pre.InitialPressMouseButton == MouseButton.Right)
             {
-                double dragThreshold = NodifyEditor.MouseActionSuppressionThreshold * NodifyEditor.MouseActionSuppressionThreshold;
+                double threshold = Element.GetValue(NodifyEditor.MouseActionSuppressionThresholdProperty);
+                double dragThreshold = threshold * threshold;
                 double dragDistance = pre.GetPosition(PositionElement).VectorSubtract(_initialPosition).SquaredLength;
 
                 if (dragDistance > dragThreshold)

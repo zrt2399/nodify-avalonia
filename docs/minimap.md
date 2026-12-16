@@ -43,13 +43,13 @@ The empty item template avoids rendering each view model's `ToString()` value; r
 with a simple preview when node identity matters.
 
 By default, optimized editor dragging commits model locations when a drag ends. If the
-minimap must follow every pointer move, set this once during application startup:
+minimap must follow every pointer move, configure the associated editor.
 
 ```csharp
-NodifyEditor.EnableDraggingContainersOptimizations = false;
+editor.EnableDraggingContainersOptimizations = false;
 ```
 
-This changes dragging for every editor, so keep the default when end-of-drag updates are
+Keep the default when end-of-drag updates are
 acceptable.
 
 ## Bind the viewport
@@ -138,7 +138,7 @@ private static EditorGestures.MinimapGestures CreateMinimapGestures()
 
 `ActualGestures` returns this mapping when set and `EditorGestures.Mappings.Minimap`
 otherwise. `Minimap.AllowPanningCancellation`, `Minimap.EnableToggledPanningMode`, and
-`Minimap.NavigationStepSize` are static settings shared by all minimaps.
+`Minimap.NavigationStepSize` are configurable per minimap.
 
 ## Customize the viewport and items
 

@@ -123,32 +123,31 @@ does not disable the corresponding public methods or routed commands.
 
 ## Toggled interactions
 
-The default drag interactions start on pointer press and finish on release. These static
+The default drag interactions start on pointer press and finish on release. These per-editor
 switches allow the same gesture to start and stop an operation instead:
 
 ```csharp
-NodifyEditor.EnableToggledPanningMode = true;
-NodifyEditor.EnableToggledSelectingMode = true;
-NodifyEditor.EnableToggledPushingItemsMode = true;
-NodifyEditor.EnableToggledCuttingMode = true;
+editor.EnableToggledPanningMode = true;
+editor.EnableToggledSelectingMode = true;
+editor.EnableToggledPushingItemsMode = true;
+editor.EnableToggledCuttingMode = true;
 ```
 
-These settings affect every editor in the process. Set them once during application startup.
+Configure each editor directly or use an Avalonia style to share settings.
 
 ## Keyboard navigation
 
 The editor always registers the nodes layer and registers the connections layer by default.
-Set the static `NodifyEditor.AutoRegisterDecoratorsLayer` property to `true` before creating
-editors to register the decorators layer automatically. Only one registered layer is active at
+Set the `NodifyEditor.AutoRegisterDecoratorsLayer` property to `true` to register the decorators layer automatically. Only one registered layer is active at
 a time. Arrow keys move focus within that layer; `Ctrl`+`[` and `Ctrl`+`]` switch layers.
 
 The editor exposes `ActiveNavigationLayer`, `ActivateNextNavigationLayer()`,
 `ActivatePreviousNavigationLayer()`, and `ActivateNavigationLayer(...)` for applications that
-need explicit control. The static `AutoFocusFirstElement` property controls whether activating
+need explicit control. The `AutoFocusFirstElement` property controls whether activating
 a layer focuses its first element.
 
 Keyboard dragging raises the same movement events and updates the same location bindings as a
-pointer drag. The static `MinimumNavigationStepSize` and `PanViewportOnKeyboardDrag`
-properties control keyboard movement behavior for every editor.
+pointer drag. The `MinimumNavigationStepSize` and `PanViewportOnKeyboardDrag`
+properties control keyboard movement behavior for this editor.
 
 [Documentation index](README.md) · [Editor](editor.md)

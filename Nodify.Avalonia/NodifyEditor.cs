@@ -466,7 +466,7 @@ namespace Nodify.Avalonia
         public static readonly StyledProperty<double> BringIntoViewMaxDurationProperty = AvaloniaProperty.Register<NodifyEditor,double>(nameof(BringIntoViewMaxDuration),1d);
         public static readonly StyledProperty<bool> DisplayConnectionsOnTopProperty = AvaloniaProperty.Register<NodifyEditor,bool>(nameof(DisplayConnectionsOnTop), false);
         public static readonly StyledProperty<bool> DisableAutoPanningProperty = AvaloniaProperty.Register<NodifyEditor,bool>(nameof(DisableAutoPanning),false);
-        public static readonly StyledProperty<double> AutoPanSpeedProperty = AvaloniaProperty.Register<NodifyEditor,double>(nameof(AutoPanSpeed), 4d);
+        public static readonly StyledProperty<double> AutoPanSpeedProperty = AvaloniaProperty.Register<NodifyEditor,double>(nameof(AutoPanSpeed), 5d);
         public static readonly StyledProperty<double> AutoPanEdgeDistanceProperty = AvaloniaProperty.Register<NodifyEditor,double>(nameof(AutoPanEdgeDistance), 20d);
         public static readonly StyledProperty<IDataTemplate?> ConnectionTemplateProperty = AvaloniaProperty.Register<NodifyEditor, IDataTemplate?>(nameof(ConnectionTemplate));
         public static readonly StyledProperty<IDataTemplate?> DecoratorTemplateProperty = AvaloniaProperty.Register<NodifyEditor, IDataTemplate?>(nameof(DecoratorTemplate));
@@ -591,9 +591,9 @@ namespace Nodify.Avalonia
         }
 
         /// <summary>
-        /// Gets whether this editor has a context menu (either a <see cref="Control.ContextMenu"/> or a <see cref="HasCustomContextMenu"/>).
+        /// Gets whether this editor has a context menu (a <see cref="Control.ContextMenu"/>, a <see cref="Control.ContextFlyout"/> or a <see cref="HasCustomContextMenu"/>).
         /// </summary>
-        public bool HasContextMenu => ContextMenu != null || HasCustomContextMenu;
+        public bool HasContextMenu => ContextMenu != null || ContextFlyout != null || HasCustomContextMenu;
 
         #endregion
 
@@ -921,49 +921,122 @@ namespace Nodify.Avalonia
         /// The movement threshold for starting a selection rectangle and suppressing the context
         /// menu after a right-button drag, measured in device-independent pixels.
         /// </summary>
-        public static double MouseActionSuppressionThreshold { get; set; } = 12d;
+        public static readonly StyledProperty<double> MouseActionSuppressionThresholdProperty =
+            AvaloniaProperty.Register<NodifyEditor, double>(nameof(MouseActionSuppressionThreshold), 12d, inherits: true);
+
+        public double MouseActionSuppressionThreshold
+        {
+            get => GetValue(MouseActionSuppressionThresholdProperty);
+            set => SetValue(MouseActionSuppressionThresholdProperty, value);
+        }
 
         /// <summary>
         /// Correct <see cref="ItemContainer"/>'s position after moving if starting position is not snapped to grid.
         /// </summary>
-        public static bool EnableSnappingCorrection { get; set; } = true;
+        public static readonly StyledProperty<bool> EnableSnappingCorrectionProperty =
+            AvaloniaProperty.Register<NodifyEditor, bool>(nameof(EnableSnappingCorrection), true);
+
+        public bool EnableSnappingCorrection
+        {
+            get => GetValue(EnableSnappingCorrectionProperty);
+            set => SetValue(EnableSnappingCorrectionProperty, value);
+        }
 
         /// <summary>
         /// Gets or sets how often the new <see cref="ViewportLocation"/> is calculated in milliseconds when <see cref="DisableAutoPanning"/> is false.
         /// </summary>
-        public static double AutoPanningTickRate { get; set; } = 1;
+        public static readonly StyledProperty<double> AutoPanningTickRateProperty =
+            AvaloniaProperty.Register<NodifyEditor, double>(nameof(AutoPanningTickRate), 1);
+
+        public double AutoPanningTickRate
+        {
+            get => GetValue(AutoPanningTickRateProperty);
+            set => SetValue(AutoPanningTickRateProperty, value);
+        }
 
         /// <summary>
         /// Gets or sets if <see cref="NodifyEditor"/>s should enable optimizations based on <see cref="OptimizeRenderingMinimumContainers"/> and <see cref="OptimizeRenderingZoomOutPercent"/>.
         /// </summary>
         /// <remarks>When enabled, sufficiently large item panels are bitmap-cached while zoomed out.</remarks>
-        public static bool EnableRenderingContainersOptimizations { get; set; } = true;
+        public static readonly StyledProperty<bool> EnableRenderingContainersOptimizationsProperty =
+            AvaloniaProperty.Register<NodifyEditor, bool>(nameof(EnableRenderingContainersOptimizations), true);
+
+        public bool EnableRenderingContainersOptimizations
+        {
+            get => GetValue(EnableRenderingContainersOptimizationsProperty);
+            set => SetValue(EnableRenderingContainersOptimizationsProperty, value);
+        }
 
         /// <summary>
         /// Gets or sets the minimum number of <see cref="ItemContainer"/>s needed to trigger optimizations when reaching the <see cref="OptimizeRenderingZoomOutPercent"/>.
         /// </summary>
-        public static uint OptimizeRenderingMinimumContainers { get; set; } = 700;
+        public static readonly StyledProperty<uint> OptimizeRenderingMinimumContainersProperty =
+            AvaloniaProperty.Register<NodifyEditor, uint>(nameof(OptimizeRenderingMinimumContainers), 700);
+
+        public uint OptimizeRenderingMinimumContainers
+        {
+            get => GetValue(OptimizeRenderingMinimumContainersProperty);
+            set => SetValue(OptimizeRenderingMinimumContainersProperty, value);
+        }
 
         /// <summary>
         /// Gets or sets the minimum zoom out percent needed to start optimizing the rendering for <see cref="ItemContainer"/>s.
         /// Value is between 0 and 1.
         /// </summary>
-        public static double OptimizeRenderingZoomOutPercent { get; set; } = 0.3;
+        public static readonly StyledProperty<double> OptimizeRenderingZoomOutPercentProperty =
+            AvaloniaProperty.Register<NodifyEditor, double>(nameof(OptimizeRenderingZoomOutPercent), 0.3);
+
+        public double OptimizeRenderingZoomOutPercent
+        {
+            get => GetValue(OptimizeRenderingZoomOutPercentProperty);
+            set => SetValue(OptimizeRenderingZoomOutPercentProperty, value);
+        }
 
         /// <summary>
         /// Gets or sets the margin to add in all directions to the <see cref="ItemsExtent"/> or area parameter when using <see cref="FitToScreen(Rect?)"/>.
         /// </summary>
-        public static double FitToScreenExtentMargin { get; set; } = 30;
+        public static readonly StyledProperty<double> FitToScreenExtentMarginProperty =
+            AvaloniaProperty.Register<NodifyEditor, double>(nameof(FitToScreenExtentMargin), 30);
+
+        public double FitToScreenExtentMargin
+        {
+            get => GetValue(FitToScreenExtentMarginProperty);
+            set => SetValue(FitToScreenExtentMarginProperty, value);
+        }
+
+        public static readonly StyledProperty<double> FitToScreenMaxZoomProperty =
+            AvaloniaProperty.Register<NodifyEditor, double>(nameof(FitToScreenMaxZoom), double.PositiveInfinity, validate: value => value > 0);
+
+        /// <summary>Limits zoom when fitting content without restricting manual zoom.</summary>
+        public double FitToScreenMaxZoom
+        {
+            get => GetValue(FitToScreenMaxZoomProperty);
+            set => SetValue(FitToScreenMaxZoomProperty, value);
+        }
 
         /// <summary>
         /// Gets or sets if the current position of containers that are being dragged should not be committed until the end of the dragging operation.
         /// </summary>
-        public static bool EnableDraggingContainersOptimizations { get; set; } = true;
+        public static readonly StyledProperty<bool> EnableDraggingContainersOptimizationsProperty =
+            AvaloniaProperty.Register<NodifyEditor, bool>(nameof(EnableDraggingContainersOptimizations), true);
+
+        public bool EnableDraggingContainersOptimizations
+        {
+            get => GetValue(EnableDraggingContainersOptimizationsProperty);
+            set => SetValue(EnableDraggingContainersOptimizationsProperty, value);
+        }
 
         /// <summary>
         /// Gets or sets whether cancelling a dragging operation is allowed.
         /// </summary>
-        public static bool AllowDraggingCancellation { get; set; } = true;
+        public static readonly StyledProperty<bool> AllowDraggingCancellationProperty =
+            AvaloniaProperty.Register<NodifyEditor, bool>(nameof(AllowDraggingCancellation), true);
+
+        public bool AllowDraggingCancellation
+        {
+            get => GetValue(AllowDraggingCancellationProperty);
+            set => SetValue(AllowDraggingCancellationProperty, value);
+        }
 
         /// <summary>
         /// Tells if the <see cref="NodifyEditor"/> is doing operations on multiple items at once.
@@ -1059,6 +1132,8 @@ namespace Nodify.Avalonia
         {
             base.OnApplyTemplate(e);
             ConnectionsHost = e.NameScope.Find<Control>("PART_ConnectionsHost");
+            SetConnectionsNavigationLayer(ConnectionsHost as Connections.ConnectionsMultiSelector);
+            SetDecoratorsNavigationLayer(e.NameScope.Find<DecoratorsControl>("PART_DecoratorsHost"));
             PseudoClasses.Set(ConnectionsOnTopPseudoClass, DisplayConnectionsOnTop);
             ApplyRenderingOptimizations();
             Dispatcher.UIThread.Post(ApplyRenderingOptimizations);
@@ -1068,6 +1143,19 @@ namespace Nodify.Avalonia
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
         {
             base.OnPropertyChanged(change);
+
+            if (change.Property == AutoRegisterDecoratorsLayerProperty)
+                SetDecoratorsNavigationLayer(_decoratorsLayer);
+            else if (change.Property == AutoRegisterConnectionsLayerProperty)
+                SetConnectionsNavigationLayer(_connectionsLayer);
+            else if (change.Property == AutoPanningTickRateProperty && _autoPanningTimer != null)
+                _autoPanningTimer.Interval = TimeSpan.FromMilliseconds(AutoPanningTickRate);
+            else if (change.Property == ScrollIncrementProperty)
+                RaiseScrollInvalidated(EventArgs.Empty);
+            else if (change.Property == EnableRenderingContainersOptimizationsProperty ||
+                     change.Property == OptimizeRenderingMinimumContainersProperty ||
+                     change.Property == OptimizeRenderingZoomOutPercentProperty)
+                ApplyRenderingOptimizations();
 
             if (change.Property == DisplayConnectionsOnTopProperty)
             {
@@ -1367,12 +1455,18 @@ namespace Nodify.Avalonia
         }
 
         /// <summary>
-        /// Scales the viewport to fit the specified <paramref name="area"/> or all the <see cref="ItemContainer"/>s if that's possible.
+        /// Fits the specified <paramref name="area"/> or the combined bounds of items, decorators and visible connections.
         /// </summary>
-        /// <remarks>Does nothing if <paramref name="area"/> is null and there's no items.</remarks>
+        /// <remarks>Does nothing when the viewport or content has no extent.</remarks>
         public void FitToScreen(Rect? area = null)
         {
-            Rect extent = area ?? ItemsExtent;
+            if (ViewportSize.Width <= 0 || ViewportSize.Height <= 0)
+                return;
+
+            Rect extent = area ?? GetContentExtent();
+            if (extent == default)
+                return;
+
             extent = extent.Inflate(FitToScreenExtentMargin, FitToScreenExtentMargin);
 
             if (extent.Width > 0 && extent.Height > 0)
@@ -1380,12 +1474,30 @@ namespace Nodify.Avalonia
                 double widthRatio = ViewportSize.Width / extent.Width;
                 double heightRatio = ViewportSize.Height / extent.Height;
 
-                double zoom = Math.Min(widthRatio, heightRatio);
+                double zoom = Math.Min(Math.Min(widthRatio, heightRatio), FitToScreenMaxZoom / ViewportZoom);
                 var center = new Point(extent.X + extent.Width / 2, extent.Y + extent.Height / 2);
 
                 ZoomAtPosition(zoom, center);
                 _ = BringIntoView(center, animated: false);
             }
+        }
+
+        private Rect GetContentExtent()
+        {
+            var bounds = ItemsExtent;
+            if (DecoratorsExtent != default)
+                bounds = bounds == default ? DecoratorsExtent : bounds.Union(DecoratorsExtent);
+
+            if (ConnectionsHost is Control host)
+            {
+                foreach (var line in host.GetVisualDescendants().OfType<Connections.BaseConnection>())
+                {
+                    if (line.IsEffectivelyVisible && line.GeometryForHitTesting is { } geometry)
+                        bounds = bounds == default ? geometry.Bounds : bounds.Union(geometry.Bounds);
+                }
+            }
+
+            return bounds;
         }
 
         #endregion
@@ -1974,12 +2086,26 @@ namespace Nodify.Avalonia
         /// <summary>
         /// Gets or sets whether push items cancellation is allowed (see <see cref="EditorGestures.NodifyEditorGestures.CancelAction"/>).
         /// </summary>
-        public static bool AllowPushItemsCancellation { get; set; } = true;
+        public static readonly StyledProperty<bool> AllowPushItemsCancellationProperty =
+            AvaloniaProperty.Register<NodifyEditor, bool>(nameof(AllowPushItemsCancellation), true);
+
+        public bool AllowPushItemsCancellation
+        {
+            get => GetValue(AllowPushItemsCancellationProperty);
+            set => SetValue(AllowPushItemsCancellationProperty, value);
+        }
 
         /// <summary>
         /// Gets or sets whether the same gesture both starts and stops the pushing-items operation.
         /// </summary>
-        public static bool EnableToggledPushingItemsMode { get; set; }
+        public static readonly StyledProperty<bool> EnableToggledPushingItemsModeProperty =
+            AvaloniaProperty.Register<NodifyEditor, bool>(nameof(EnableToggledPushingItemsMode), false);
+
+        public bool EnableToggledPushingItemsMode
+        {
+            get => GetValue(EnableToggledPushingItemsModeProperty);
+            set => SetValue(EnableToggledPushingItemsModeProperty, value);
+        }
 
         /// <summary>
         /// Starts the pushing-items operation at the specified location with the specified orientation.
@@ -2116,75 +2242,173 @@ namespace Nodify.Avalonia
         }
 
         /// <summary>Gets or sets whether cancelling a cutting operation is allowed.</summary>
-        public static bool AllowCuttingCancellation { get; set; } = true;
+        public static readonly StyledProperty<bool> AllowCuttingCancellationProperty =
+            AvaloniaProperty.Register<NodifyEditor, bool>(nameof(AllowCuttingCancellation), true);
+
+        public bool AllowCuttingCancellation
+        {
+            get => GetValue(AllowCuttingCancellationProperty);
+            set => SetValue(AllowCuttingCancellationProperty, value);
+        }
 
         /// <summary>
         /// Gets or sets whether the cutting line should preview the intersecting connections
         /// (sets <see cref="Connections.CuttingLine.IsOverElementProperty"/> on each).
         /// </summary>
-        public static bool EnableCuttingLinePreview { get; set; } = false;
+        public static readonly StyledProperty<bool> EnableCuttingLinePreviewProperty =
+            AvaloniaProperty.Register<NodifyEditor, bool>(nameof(EnableCuttingLinePreview), false);
+
+        public bool EnableCuttingLinePreview
+        {
+            get => GetValue(EnableCuttingLinePreviewProperty);
+            set => SetValue(EnableCuttingLinePreviewProperty, value);
+        }
 
         /// <summary>Gets or sets whether the same gesture both starts and stops the cutting operation.</summary>
-        public static bool EnableToggledCuttingMode { get; set; } = false;
+        public static readonly StyledProperty<bool> EnableToggledCuttingModeProperty =
+            AvaloniaProperty.Register<NodifyEditor, bool>(nameof(EnableToggledCuttingMode), false);
+
+        public bool EnableToggledCuttingMode
+        {
+            get => GetValue(EnableToggledCuttingModeProperty);
+            set => SetValue(EnableToggledCuttingModeProperty, value);
+        }
 
         /// <summary>
         /// Gets or sets a value indicating whether panning cancellation is allowed
         /// (see <see cref="EditorGestures.NodifyEditorGestures.CancelAction"/>).
         /// </summary>
-        public static bool AllowPanningCancellation { get; set; } = false;
+        public static readonly StyledProperty<bool> AllowPanningCancellationProperty =
+            AvaloniaProperty.Register<NodifyEditor, bool>(nameof(AllowPanningCancellation), false);
+
+        public bool AllowPanningCancellation
+        {
+            get => GetValue(AllowPanningCancellationProperty);
+            set => SetValue(AllowPanningCancellationProperty, value);
+        }
 
         /// <summary>
         /// Gets or sets a value indicating whether cancelling a selection operation is allowed
         /// (see <see cref="EditorGestures.SelectionGestures.Cancel"/>).
         /// </summary>
-        public static bool AllowSelectionCancellation { get; set; } = true;
+        public static readonly StyledProperty<bool> AllowSelectionCancellationProperty =
+            AvaloniaProperty.Register<NodifyEditor, bool>(nameof(AllowSelectionCancellation), true);
+
+        public bool AllowSelectionCancellation
+        {
+            get => GetValue(AllowSelectionCancellationProperty);
+            set => SetValue(AllowSelectionCancellationProperty, value);
+        }
 
         /// <summary>
         /// Gets or sets a value indicating whether panning is allowed while selecting items in the editor.
         /// </summary>
-        public static bool AllowPanningWhileSelecting { get; set; } = true;
+        public static readonly StyledProperty<bool> AllowPanningWhileSelectingProperty =
+            AvaloniaProperty.Register<NodifyEditor, bool>(nameof(AllowPanningWhileSelecting), true);
+
+        public bool AllowPanningWhileSelecting
+        {
+            get => GetValue(AllowPanningWhileSelectingProperty);
+            set => SetValue(AllowPanningWhileSelectingProperty, value);
+        }
 
         /// <summary>
         /// Gets or sets a value indicating whether panning is allowed while cutting connections in the editor.
         /// </summary>
-        public static bool AllowPanningWhileCutting { get; set; } = false;
+        public static readonly StyledProperty<bool> AllowPanningWhileCuttingProperty =
+            AvaloniaProperty.Register<NodifyEditor, bool>(nameof(AllowPanningWhileCutting), false);
+
+        public bool AllowPanningWhileCutting
+        {
+            get => GetValue(AllowPanningWhileCuttingProperty);
+            set => SetValue(AllowPanningWhileCuttingProperty, value);
+        }
 
         /// <summary>
         /// Gets or sets a value indicating whether panning is allowed while pushing items in the editor.
         /// </summary>
-        public static bool AllowPanningWhilePushingItems { get; set; } = false;
+        public static readonly StyledProperty<bool> AllowPanningWhilePushingItemsProperty =
+            AvaloniaProperty.Register<NodifyEditor, bool>(nameof(AllowPanningWhilePushingItems), false);
+
+        public bool AllowPanningWhilePushingItems
+        {
+            get => GetValue(AllowPanningWhilePushingItemsProperty);
+            set => SetValue(AllowPanningWhilePushingItemsProperty, value);
+        }
 
         /// <summary>
         /// Gets or sets a value indicating whether zooming is allowed while selecting items in the editor.
         /// </summary>
-        public static bool AllowZoomingWhileSelecting { get; set; } = true;
+        public static readonly StyledProperty<bool> AllowZoomingWhileSelectingProperty =
+            AvaloniaProperty.Register<NodifyEditor, bool>(nameof(AllowZoomingWhileSelecting), true);
+
+        public bool AllowZoomingWhileSelecting
+        {
+            get => GetValue(AllowZoomingWhileSelectingProperty);
+            set => SetValue(AllowZoomingWhileSelectingProperty, value);
+        }
 
         /// <summary>
         /// Gets or sets a value indicating whether zooming is allowed while cutting connections in the editor.
         /// </summary>
-        public static bool AllowZoomingWhileCutting { get; set; } = true;
+        public static readonly StyledProperty<bool> AllowZoomingWhileCuttingProperty =
+            AvaloniaProperty.Register<NodifyEditor, bool>(nameof(AllowZoomingWhileCutting), true);
+
+        public bool AllowZoomingWhileCutting
+        {
+            get => GetValue(AllowZoomingWhileCuttingProperty);
+            set => SetValue(AllowZoomingWhileCuttingProperty, value);
+        }
 
         /// <summary>
         /// Gets or sets a value indicating whether zooming is allowed while pushing items in the editor.
         /// </summary>
-        public static bool AllowZoomingWhilePushingItems { get; set; } = true;
+        public static readonly StyledProperty<bool> AllowZoomingWhilePushingItemsProperty =
+            AvaloniaProperty.Register<NodifyEditor, bool>(nameof(AllowZoomingWhilePushingItems), true);
+
+        public bool AllowZoomingWhilePushingItems
+        {
+            get => GetValue(AllowZoomingWhilePushingItemsProperty);
+            set => SetValue(AllowZoomingWhilePushingItemsProperty, value);
+        }
 
         /// <summary>
         /// Gets or sets a value indicating whether zooming is allowed while panning the editor viewport.
         /// </summary>
-        public static bool AllowZoomingWhilePanning { get; set; } = true;
+        public static readonly StyledProperty<bool> AllowZoomingWhilePanningProperty =
+            AvaloniaProperty.Register<NodifyEditor, bool>(nameof(AllowZoomingWhilePanning), true);
+
+        public bool AllowZoomingWhilePanning
+        {
+            get => GetValue(AllowZoomingWhilePanningProperty);
+            set => SetValue(AllowZoomingWhilePanningProperty, value);
+        }
 
         /// <summary>
         /// Determines whether toggled panning mode is enabled, allowing the user to start and end
         /// the interaction in two steps with the same input gesture.
         /// </summary>
-        public static bool EnableToggledPanningMode { get; set; } = false;
+        public static readonly StyledProperty<bool> EnableToggledPanningModeProperty =
+            AvaloniaProperty.Register<NodifyEditor, bool>(nameof(EnableToggledPanningMode), false);
+
+        public bool EnableToggledPanningMode
+        {
+            get => GetValue(EnableToggledPanningModeProperty);
+            set => SetValue(EnableToggledPanningModeProperty, value);
+        }
 
         /// <summary>
         /// Determines whether toggled selecting mode is enabled, allowing the user to start and end
         /// the interaction in two steps with the same input gesture.
         /// </summary>
-        public static bool EnableToggledSelectingMode { get; set; } = false;
+        public static readonly StyledProperty<bool> EnableToggledSelectingModeProperty =
+            AvaloniaProperty.Register<NodifyEditor, bool>(nameof(EnableToggledSelectingMode), false);
+
+        public bool EnableToggledSelectingMode
+        {
+            get => GetValue(EnableToggledSelectingModeProperty);
+            set => SetValue(EnableToggledSelectingModeProperty, value);
+        }
 
         /// <summary>
         /// The exact set of connection types that participate in cutting. The four built-in connection
@@ -2322,6 +2546,9 @@ namespace Nodify.Avalonia
             var viewport = new global::Avalonia.Rect(ViewportLocation, ViewportSize);
             foreach (var connector in ItemsHost.GetVisualDescendants().OfType<Connections.Connector>())
             {
+                if (!connector.IsEffectivelyVisible)
+                    continue;
+
                 connector.UpdateAnchor();
                 if (viewport.Contains(connector.Anchor))
                     yield return connector;
@@ -2459,7 +2686,7 @@ namespace Nodify.Avalonia
         {
             ItemsMovedEventArgs? movedEvent = null;
 
-            if (e.Canceled && NodifyEditor.AllowDraggingCancellation)
+            if (e.Canceled && AllowDraggingCancellation)
             {
                 _draggingStrategy?.Abort(e.Vector);
             }

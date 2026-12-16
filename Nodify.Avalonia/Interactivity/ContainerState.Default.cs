@@ -33,7 +33,7 @@ namespace Nodify.Avalonia.Interactivity
                 }
 
                 private bool PreserveSelectionOnRightClick
-                    => Element.HasContextMenu || ItemContainer.PreserveSelectionOnRightClick;
+                    => Element.HasContextMenu || Element.PreserveSelectionOnRightClick;
 
                 public override void Enter(IInputElementState? from)
                 {
@@ -125,8 +125,8 @@ namespace Nodify.Avalonia.Interactivity
 
                     // Require a minimum movement before dragging to avoid micro-jitter.
                     var currentPosition = Element.Editor.GetLocationInsideEditor(e);
-                    double dragThreshold = NodifyEditor.MouseActionSuppressionThreshold
-                                          * NodifyEditor.MouseActionSuppressionThreshold;
+                    double dragThreshold = Element.Editor.MouseActionSuppressionThreshold
+                                          * Element.Editor.MouseActionSuppressionThreshold;
                     var displacement = currentPosition - _initialPosition;
                     double dragDistanceSq = displacement.X * displacement.X
                                            + displacement.Y * displacement.Y;

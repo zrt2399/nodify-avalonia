@@ -22,10 +22,10 @@ namespace Nodify.Avalonia.Interactivity
             protected override bool CanBegin => !Element.IsSelecting && !Element.IsPanning && !Element.IsPushingItems;
 
             /// <inheritdoc />
-            protected override bool CanCancel => NodifyEditor.AllowCuttingCancellation;
+            protected override bool CanCancel => Element.AllowCuttingCancellation;
 
             /// <inheritdoc />
-            protected override bool IsToggle => NodifyEditor.EnableToggledCuttingMode;
+            protected override bool IsToggle => Element.EnableToggledCuttingMode;
 
             /// <inheritdoc />
             protected override bool HasContextMenu => Element.HasContextMenu;

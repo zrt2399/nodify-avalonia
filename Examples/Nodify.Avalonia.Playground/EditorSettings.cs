@@ -505,208 +505,242 @@ namespace Nodify.Avalonia.Playground
 
         #region Advanced settings
 
+        private uint _maxHotKeys = PendingConnection.MaxHotKeysProperty.GetDefaultValue(typeof(PendingConnection));
         public uint MaxHotKeys
         {
-            get => PendingConnection.MaxHotKeys;
-            set => PendingConnection.MaxHotKeys = value;
+            get => _maxHotKeys;
+            set => this.RaiseAndSetIfChanged(ref _maxHotKeys, value);
         }
 
+        private HotKeysDisplayMode _hotKeysDisplayMode = PendingConnection.HotKeysDisplayModeProperty.GetDefaultValue(typeof(PendingConnection));
         public HotKeysDisplayMode HotKeysDisplayMode
         {
-            get => PendingConnection.HotKeysDisplayMode;
-            set => PendingConnection.HotKeysDisplayMode = value;
+            get => _hotKeysDisplayMode;
+            set => this.RaiseAndSetIfChanged(ref _hotKeysDisplayMode, value);
         }
 
+        private bool _preserveSelectionOnRightClick = ItemContainer.PreserveSelectionOnRightClickProperty.GetDefaultValue(typeof(ItemContainer));
         public bool PreserveSelectionOnRightClick
         {
-            get => ItemContainer.PreserveSelectionOnRightClick;
-            set => ItemContainer.PreserveSelectionOnRightClick = value;
+            get => _preserveSelectionOnRightClick;
+            set => this.RaiseAndSetIfChanged(ref _preserveSelectionOnRightClick, value);
         }
 
+        private double _autoPanningTickRate = NodifyEditor.AutoPanningTickRateProperty.GetDefaultValue(typeof(NodifyEditor));
         public double AutoPanningTickRate
         {
-            get => NodifyEditor.AutoPanningTickRate;
-            set => NodifyEditor.AutoPanningTickRate = value;
+            get => _autoPanningTickRate;
+            set => this.RaiseAndSetIfChanged(ref _autoPanningTickRate, value);
         }
 
+        private bool _allowCuttingCancellation = NodifyEditor.AllowCuttingCancellationProperty.GetDefaultValue(typeof(NodifyEditor));
         public bool AllowCuttingCancellation
         {
-            get => NodifyEditor.AllowCuttingCancellation;
-            set => NodifyEditor.AllowCuttingCancellation = value;
+            get => _allowCuttingCancellation;
+            set => this.RaiseAndSetIfChanged(ref _allowCuttingCancellation, value);
         }
 
+        private bool _allowPushItemsCancellation = NodifyEditor.AllowPushItemsCancellationProperty.GetDefaultValue(typeof(NodifyEditor));
         public bool AllowPushItemsCancellation
         {
-            get => NodifyEditor.AllowPushItemsCancellation;
-            set => NodifyEditor.AllowPushItemsCancellation = value;
+            get => _allowPushItemsCancellation;
+            set => this.RaiseAndSetIfChanged(ref _allowPushItemsCancellation, value);
         }
 
+        private bool _allowDraggingCancellation = NodifyEditor.AllowDraggingCancellationProperty.GetDefaultValue(typeof(NodifyEditor));
         public bool AllowDraggingCancellation
         {
-            get => NodifyEditor.AllowDraggingCancellation;
-            set => NodifyEditor.AllowDraggingCancellation = value;
+            get => _allowDraggingCancellation;
+            set => this.RaiseAndSetIfChanged(ref _allowDraggingCancellation, value);
         }
 
+        private bool _allowPendingConnectionCancellation = Connector.AllowPendingConnectionCancellationProperty.GetDefaultValue(typeof(Connector));
         public bool AllowPendingConnectionCancellation
         {
-            get => Connector.AllowPendingConnectionCancellation;
-            set => Connector.AllowPendingConnectionCancellation = value;
+            get => _allowPendingConnectionCancellation;
+            set => this.RaiseAndSetIfChanged(ref _allowPendingConnectionCancellation, value);
         }
 
+        private bool _enableSnappingCorrection = NodifyEditor.EnableSnappingCorrectionProperty.GetDefaultValue(typeof(NodifyEditor));
         public bool EnableSnappingCorrection
         {
-            get => NodifyEditor.EnableSnappingCorrection;
-            set => NodifyEditor.EnableSnappingCorrection = value;
+            get => _enableSnappingCorrection;
+            set => this.RaiseAndSetIfChanged(ref _enableSnappingCorrection, value);
         }
 
+        private bool _enableCuttingLinePreview = NodifyEditor.EnableCuttingLinePreviewProperty.GetDefaultValue(typeof(NodifyEditor));
         public bool EnableCuttingLinePreview
         {
-            get => NodifyEditor.EnableCuttingLinePreview;
-            set => NodifyEditor.EnableCuttingLinePreview = value;
+            get => _enableCuttingLinePreview;
+            set => this.RaiseAndSetIfChanged(ref _enableCuttingLinePreview, value);
         }
 
+        private bool _enableToggledCutting = NodifyEditor.EnableToggledCuttingModeProperty.GetDefaultValue(typeof(NodifyEditor));
         public bool EnableToggledCutting
         {
-            get => NodifyEditor.EnableToggledCuttingMode;
-            set => NodifyEditor.EnableToggledCuttingMode = value;
+            get => _enableToggledCutting;
+            set => this.RaiseAndSetIfChanged(ref _enableToggledCutting, value);
         }
 
+        private bool _enableToggledPushingItems = NodifyEditor.EnableToggledPushingItemsModeProperty.GetDefaultValue(typeof(NodifyEditor));
         public bool EnableToggledPushingItems
         {
-            get => NodifyEditor.EnableToggledPushingItemsMode;
-            set => NodifyEditor.EnableToggledPushingItemsMode = value;
+            get => _enableToggledPushingItems;
+            set => this.RaiseAndSetIfChanged(ref _enableToggledPushingItems, value);
         }
 
+        private bool _enableConnectorOptimizations = Connector.EnableOptimizationsProperty.GetDefaultValue(typeof(Connector));
         public bool EnableConnectorOptimizations
         {
-            get => Connector.EnableOptimizations;
-            set => Connector.EnableOptimizations = value;
+            get => _enableConnectorOptimizations;
+            set => this.RaiseAndSetIfChanged(ref _enableConnectorOptimizations, value);
         }
 
+        private double _optimizeSafeZone = Connector.OptimizeSafeZoneProperty.GetDefaultValue(typeof(Connector));
         public double OptimizeSafeZone
         {
-            get => Connector.OptimizeSafeZone;
-            set => Connector.OptimizeSafeZone = value;
+            get => _optimizeSafeZone;
+            set => this.RaiseAndSetIfChanged(ref _optimizeSafeZone, value);
         }
 
+        private uint _optimizeMinimumSelectedItems = Connector.OptimizeMinimumSelectedItemsProperty.GetDefaultValue(typeof(Connector));
         public uint OptimizeMinimumSelectedItems
         {
-            get => Connector.OptimizeMinimumSelectedItems;
-            set => Connector.OptimizeMinimumSelectedItems = value;
+            get => _optimizeMinimumSelectedItems;
+            set => this.RaiseAndSetIfChanged(ref _optimizeMinimumSelectedItems, value);
         }
 
+        private bool _enableRenderingOptimizations = NodifyEditor.EnableRenderingContainersOptimizationsProperty.GetDefaultValue(typeof(NodifyEditor));
         public bool EnableRenderingOptimizations
         {
-            get => NodifyEditor.EnableRenderingContainersOptimizations;
-            set => NodifyEditor.EnableRenderingContainersOptimizations = value;
+            get => _enableRenderingOptimizations;
+            set => this.RaiseAndSetIfChanged(ref _enableRenderingOptimizations, value);
         }
 
+        private uint _optimizeRenderingMinimumNodes = NodifyEditor.OptimizeRenderingMinimumContainersProperty.GetDefaultValue(typeof(NodifyEditor));
         public uint OptimizeRenderingMinimumNodes
         {
-            get => NodifyEditor.OptimizeRenderingMinimumContainers;
-            set => NodifyEditor.OptimizeRenderingMinimumContainers = value;
+            get => _optimizeRenderingMinimumNodes;
+            set => this.RaiseAndSetIfChanged(ref _optimizeRenderingMinimumNodes, value);
         }
 
+        private double _optimizeRenderingZoomOutPercent = NodifyEditor.OptimizeRenderingZoomOutPercentProperty.GetDefaultValue(typeof(NodifyEditor));
         public double OptimizeRenderingZoomOutPercent
         {
-            get => NodifyEditor.OptimizeRenderingZoomOutPercent;
-            set => NodifyEditor.OptimizeRenderingZoomOutPercent = value;
+            get => _optimizeRenderingZoomOutPercent;
+            set => this.RaiseAndSetIfChanged(ref _optimizeRenderingZoomOutPercent, value);
         }
 
+        private double _fitToScreenExtentMargin = NodifyEditor.FitToScreenExtentMarginProperty.GetDefaultValue(typeof(NodifyEditor));
         public double FitToScreenExtentMargin
         {
-            get => NodifyEditor.FitToScreenExtentMargin;
-            set => NodifyEditor.FitToScreenExtentMargin = value;
+            get => _fitToScreenExtentMargin;
+            set => this.RaiseAndSetIfChanged(ref _fitToScreenExtentMargin, value);
         }
 
+        private bool _enableDraggingOptimizations = NodifyEditor.EnableDraggingContainersOptimizationsProperty.GetDefaultValue(typeof(NodifyEditor));
         public bool EnableDraggingOptimizations
         {
-            get => NodifyEditor.EnableDraggingContainersOptimizations;
-            set => NodifyEditor.EnableDraggingContainersOptimizations = value;
+            get => _enableDraggingOptimizations;
+            set => this.RaiseAndSetIfChanged(ref _enableDraggingOptimizations, value);
         }
 
+        private bool _allowPanningCancellation = NodifyEditor.AllowPanningCancellationProperty.GetDefaultValue(typeof(NodifyEditor));
         public bool AllowPanningCancellation
         {
-            get => NodifyEditor.AllowPanningCancellation;
-            set => NodifyEditor.AllowPanningCancellation = value;
+            get => _allowPanningCancellation;
+            set => this.RaiseAndSetIfChanged(ref _allowPanningCancellation, value);
         }
 
+        private bool _allowSelectionCancellation = NodifyEditor.AllowSelectionCancellationProperty.GetDefaultValue(typeof(NodifyEditor));
         public bool AllowSelectionCancellation
         {
-            get => NodifyEditor.AllowSelectionCancellation;
-            set => NodifyEditor.AllowSelectionCancellation = value;
+            get => _allowSelectionCancellation;
+            set => this.RaiseAndSetIfChanged(ref _allowSelectionCancellation, value);
         }
 
+        private bool _allowPanningWhileSelecting = NodifyEditor.AllowPanningWhileSelectingProperty.GetDefaultValue(typeof(NodifyEditor));
         public bool AllowPanningWhileSelecting
         {
-            get => NodifyEditor.AllowPanningWhileSelecting;
-            set => NodifyEditor.AllowPanningWhileSelecting = value;
+            get => _allowPanningWhileSelecting;
+            set => this.RaiseAndSetIfChanged(ref _allowPanningWhileSelecting, value);
         }
 
+        private bool _allowPanningWhileCutting = NodifyEditor.AllowPanningWhileCuttingProperty.GetDefaultValue(typeof(NodifyEditor));
         public bool AllowPanningWhileCutting
         {
-            get => NodifyEditor.AllowPanningWhileCutting;
-            set => NodifyEditor.AllowPanningWhileCutting = value;
+            get => _allowPanningWhileCutting;
+            set => this.RaiseAndSetIfChanged(ref _allowPanningWhileCutting, value);
         }
 
+        private bool _allowPanningWhilePushingItems = NodifyEditor.AllowPanningWhilePushingItemsProperty.GetDefaultValue(typeof(NodifyEditor));
         public bool AllowPanningWhilePushingItems
         {
-            get => NodifyEditor.AllowPanningWhilePushingItems;
-            set => NodifyEditor.AllowPanningWhilePushingItems = value;
+            get => _allowPanningWhilePushingItems;
+            set => this.RaiseAndSetIfChanged(ref _allowPanningWhilePushingItems, value);
         }
 
+        private bool _allowZoomingWhileSelecting = NodifyEditor.AllowZoomingWhileSelectingProperty.GetDefaultValue(typeof(NodifyEditor));
         public bool AllowZoomingWhileSelecting
         {
-            get => NodifyEditor.AllowZoomingWhileSelecting;
-            set => NodifyEditor.AllowZoomingWhileSelecting = value;
+            get => _allowZoomingWhileSelecting;
+            set => this.RaiseAndSetIfChanged(ref _allowZoomingWhileSelecting, value);
         }
 
+        private bool _allowZoomingWhileCutting = NodifyEditor.AllowZoomingWhileCuttingProperty.GetDefaultValue(typeof(NodifyEditor));
         public bool AllowZoomingWhileCutting
         {
-            get => NodifyEditor.AllowZoomingWhileCutting;
-            set => NodifyEditor.AllowZoomingWhileCutting = value;
+            get => _allowZoomingWhileCutting;
+            set => this.RaiseAndSetIfChanged(ref _allowZoomingWhileCutting, value);
         }
 
+        private bool _allowZoomingWhilePushingItems = NodifyEditor.AllowZoomingWhilePushingItemsProperty.GetDefaultValue(typeof(NodifyEditor));
         public bool AllowZoomingWhilePushingItems
         {
-            get => NodifyEditor.AllowZoomingWhilePushingItems;
-            set => NodifyEditor.AllowZoomingWhilePushingItems = value;
+            get => _allowZoomingWhilePushingItems;
+            set => this.RaiseAndSetIfChanged(ref _allowZoomingWhilePushingItems, value);
         }
 
+        private bool _allowZoomingWhilePanning = NodifyEditor.AllowZoomingWhilePanningProperty.GetDefaultValue(typeof(NodifyEditor));
         public bool AllowZoomingWhilePanning
         {
-            get => NodifyEditor.AllowZoomingWhilePanning;
-            set => NodifyEditor.AllowZoomingWhilePanning = value;
+            get => _allowZoomingWhilePanning;
+            set => this.RaiseAndSetIfChanged(ref _allowZoomingWhilePanning, value);
         }
 
+        private bool _enableToggledPanning = NodifyEditor.EnableToggledPanningModeProperty.GetDefaultValue(typeof(NodifyEditor));
         public bool EnableToggledPanning
         {
-            get => NodifyEditor.EnableToggledPanningMode;
-            set => NodifyEditor.EnableToggledPanningMode = value;
+            get => _enableToggledPanning;
+            set => this.RaiseAndSetIfChanged(ref _enableToggledPanning, value);
         }
 
+        private bool _enableToggledSelecting = NodifyEditor.EnableToggledSelectingModeProperty.GetDefaultValue(typeof(NodifyEditor));
         public bool EnableToggledSelecting
         {
-            get => NodifyEditor.EnableToggledSelectingMode;
-            set => NodifyEditor.EnableToggledSelectingMode = value;
+            get => _enableToggledSelecting;
+            set => this.RaiseAndSetIfChanged(ref _enableToggledSelecting, value);
         }
 
+        private bool _enableToggledDragging = ItemContainer.EnableToggledDraggingModeProperty.GetDefaultValue(typeof(ItemContainer));
         public bool EnableToggledDragging
         {
-            get => ContainerState.EnableToggledDraggingMode;
-            set => ContainerState.EnableToggledDraggingMode = value;
+            get => _enableToggledDragging;
+            set => this.RaiseAndSetIfChanged(ref _enableToggledDragging, value);
         }
 
+        private bool _enablePendingConnectionHitTesting = PendingConnection.EnableHitTestingProperty.GetDefaultValue(typeof(PendingConnection));
         public bool EnablePendingConnectionHitTesting
         {
-            get => PendingConnection.EnableHitTesting;
-            set => PendingConnection.EnableHitTesting = value;
+            get => _enablePendingConnectionHitTesting;
+            set => this.RaiseAndSetIfChanged(ref _enablePendingConnectionHitTesting, value);
         }
 
+        private bool _enableStickyConnectors = Connector.EnableStickyConnectionsProperty.GetDefaultValue(typeof(Connector));
         public bool EnableStickyConnectors
         {
-            get => Connector.EnableStickyConnections;
-            set => Connector.EnableStickyConnections = value;
+            get => _enableStickyConnectors;
+            set => this.RaiseAndSetIfChanged(ref _enableStickyConnectors, value);
         }
 
         // Bound per-connection via the ConnectionStyleClass style onto BaseConnection.FocusVisualPadding,
@@ -718,22 +752,25 @@ namespace Nodify.Avalonia.Playground
             set => this.RaiseAndSetIfChanged(ref _connectionFocusVisualPadding, value);
         }
 
+        private double _mouseActionSuppressionThreshold = NodifyEditor.MouseActionSuppressionThresholdProperty.GetDefaultValue(typeof(NodifyEditor));
         public double MouseActionSuppressionThreshold
         {
-            get => NodifyEditor.MouseActionSuppressionThreshold;
-            set => NodifyEditor.MouseActionSuppressionThreshold = value;
+            get => _mouseActionSuppressionThreshold;
+            set => this.RaiseAndSetIfChanged(ref _mouseActionSuppressionThreshold, value);
         }
 
+        private bool _allowMinimapPanningCancellation = Minimap.AllowPanningCancellationProperty.GetDefaultValue(typeof(Minimap));
         public bool AllowMinimapPanningCancellation
         {
-            get => Minimap.AllowPanningCancellation;
-            set => Minimap.AllowPanningCancellation = value;
+            get => _allowMinimapPanningCancellation;
+            set => this.RaiseAndSetIfChanged(ref _allowMinimapPanningCancellation, value);
         }
 
+        private bool _enableMinimapToggledPanning = Minimap.EnableToggledPanningModeProperty.GetDefaultValue(typeof(Minimap));
         public bool EnableMinimapToggledPanning
         {
-            get => Minimap.EnableToggledPanningMode;
-            set => Minimap.EnableToggledPanningMode = value;
+            get => _enableMinimapToggledPanning;
+            set => this.RaiseAndSetIfChanged(ref _enableMinimapToggledPanning, value);
         }
 
         #endregion

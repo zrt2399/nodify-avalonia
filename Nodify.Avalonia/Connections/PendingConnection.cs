@@ -238,18 +238,39 @@ namespace Nodify.Avalonia.Connections
         /// <summary>
         /// Gets or sets whether hit testing is enabled for pending connections.
         /// </summary>
-        public static bool EnableHitTesting { get; set; } = true;
+        public static readonly StyledProperty<bool> EnableHitTestingProperty =
+            AvaloniaProperty.Register<PendingConnection, bool>(nameof(EnableHitTesting), true);
+
+        public bool EnableHitTesting
+        {
+            get => GetValue(EnableHitTestingProperty);
+            set => SetValue(EnableHitTestingProperty, value);
+        }
 
         /// <summary>
         /// Gets or sets the maximum number of hotkeys that can be displayed for a pending connection.
         /// </summary>
         /// <remarks>The maximum value can be 9.</remarks>
-        public static uint MaxHotKeys { get; set; } = 9;
+        public static readonly StyledProperty<uint> MaxHotKeysProperty =
+            AvaloniaProperty.Register<PendingConnection, uint>(nameof(MaxHotKeys), 9);
+
+        public uint MaxHotKeys
+        {
+            get => GetValue(MaxHotKeysProperty);
+            set => SetValue(MaxHotKeysProperty, value);
+        }
 
         /// <summary>
         /// Gets or sets whether hotkeys are enabled for pending connections.
         /// </summary>
-        public static HotKeysDisplayMode HotKeysDisplayMode { get; set; } = HotKeysDisplayMode.Keyboard;
+        public static readonly StyledProperty<HotKeysDisplayMode> HotKeysDisplayModeProperty =
+            AvaloniaProperty.Register<PendingConnection, HotKeysDisplayMode>(nameof(HotKeysDisplayMode), HotKeysDisplayMode.Keyboard);
+
+        public HotKeysDisplayMode HotKeysDisplayMode
+        {
+            get => GetValue(HotKeysDisplayModeProperty);
+            set => SetValue(HotKeysDisplayModeProperty, value);
+        }
 
         /// <summary>
         /// Gets the <see cref="NodifyEditor"/> that owns this <see cref="PendingConnection"/>.

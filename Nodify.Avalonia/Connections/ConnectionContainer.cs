@@ -103,14 +103,24 @@ namespace Nodify.Avalonia.Connections
 
         #endregion
 
+        /// <summary>Whether to prioritize <see cref="BaseConnection"/> controls inside custom connection wrappers when resolving the target for IsSelectable/IsSelected.</summary>
+        public static readonly StyledProperty<bool> PrioritizeBaseConnectionForSelectionProperty =
+            AvaloniaProperty.Register<ConnectionContainer, bool>(nameof(PrioritizeBaseConnectionForSelection), true);
+
+        public bool PrioritizeBaseConnectionForSelection
+        {
+            get => GetValue(PrioritizeBaseConnectionForSelectionProperty);
+            set => SetValue(PrioritizeBaseConnectionForSelectionProperty, value);
+        }
+
         private Control? _connection;
 
         /// <summary>
         /// Resolves the inner connection control used for selection-related operations.
-        /// Prefers <see cref="BaseConnection"/> when <see cref="BaseConnection.PrioritizeBaseConnectionForSelection"/> is true.
+        /// Prefers <see cref="BaseConnection"/> when <see cref="PrioritizeBaseConnectionForSelection"/> is true.
         /// </summary>
         public Control? Connection
-            => _connection ??= BaseConnection.PrioritizeBaseConnectionForSelection
+            => _connection ??= PrioritizeBaseConnectionForSelection
                 ? this.FindDescendantOfType<BaseConnection>() ?? this.FindDescendantOfType<Control>()
                 : this.FindDescendantOfType<Control>();
 
@@ -140,6 +150,8 @@ namespace Nodify.Avalonia.Connections
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
         {
             base.OnPropertyChanged(change);
+            if (change.Property == PrioritizeBaseConnectionForSelectionProperty || change.Property == ContentProperty)
+                _connection = null;
 
             // When this container gains/loses direct keyboard focus, repaint the inner connection so it can
             // draw/erase its focus outline.
@@ -218,6 +230,8 @@ namespace Nodify.Avalonia.Connections
             }
         }
 
+        private bool HasConnectionMenu => Connection is { ContextMenu: not null } or { ContextFlyout: not null } or BaseConnection { HasCustomContextMenu: true };
+
         /// <inheritdoc/>
         protected override void OnPointerPressed(PointerPressedEventArgs e)
         {
@@ -231,7 +245,7 @@ namespace Nodify.Avalonia.Connections
             }
             // Context-menu right-click on an item that isn't being selected by the select gesture:
             // replace the selection (or append if already selected) so the menu targets the right set.
-            else if (e.GetCurrentPoint(this).Properties.IsRightButtonPressed && Connection?.ContextMenu != null)
+            else if (e.GetCurrentPoint(this).Properties.IsRightButtonPressed && HasConnectionMenu)
             {
                 _pendingSelectionType = IsSelected ? SelectionType.Append : SelectionType.Replace;
             }
@@ -259,7 +273,7 @@ namespace Nodify.Avalonia.Connections
                 // so the context menu applies to the whole selection.
                 bool isContextMenuRightClick = e.InitialPressMouseButton == MouseButton.Right
                                                && IsSelected
-                                               && Connection?.ContextMenu != null;
+                                               && HasConnectionMenu;
                 if (!isContextMenuRightClick)
                 {
                     Select(type);

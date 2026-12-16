@@ -1,5 +1,6 @@
 using System;
 using Avalonia;
+using Avalonia.Layout;
 
 namespace Nodify.Avalonia.Helpers;
 
@@ -7,10 +8,17 @@ internal static class ScrollingMath
 {
     public static (Size Extent, Vector Offset) ComputeScrollbars(Rect itemsExtent, Point viewportLocation, Size viewportSize)
     {
-        var extent = itemsExtent.Union(new Rect(viewportLocation, viewportSize));
+        var extent = itemsExtent.Union(new Rect(viewportLocation, viewportSize)).Size;
+
+        // Match ScrollContentPresenter so rounding in Rect.Union cannot trigger an Auto scrollbar.
+        if (Math.Abs(extent.Width - viewportSize.Width) <= LayoutHelper.LayoutEpsilon)
+            extent = extent.WithWidth(viewportSize.Width);
+        if (Math.Abs(extent.Height - viewportSize.Height) <= LayoutHelper.LayoutEpsilon)
+            extent = extent.WithHeight(viewportSize.Height);
+
         double offsetX = Math.Max(0d, viewportLocation.X - itemsExtent.X);
         double offsetY = Math.Max(0d, viewportLocation.Y - itemsExtent.Y);
-        return (extent.Size, new Vector(offsetX, offsetY));
+        return (extent, new Vector(offsetX, offsetY));
     }
 
     // Translates a raw ScrollViewer offset back to a graph-space ViewportLocation, anchored at min(items-extent edge, viewport location when the scroll began).

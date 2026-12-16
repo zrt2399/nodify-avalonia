@@ -27,10 +27,10 @@ namespace Nodify.Avalonia.Interactivity
             protected override bool CanBegin => IsPanningAllowed();
 
             /// <inheritdoc />
-            protected override bool CanCancel => NodifyEditor.AllowPanningCancellation;
+            protected override bool CanCancel => Element.AllowPanningCancellation;
 
             /// <inheritdoc />
-            protected override bool IsToggle => NodifyEditor.EnableToggledPanningMode;
+            protected override bool IsToggle => Element.EnableToggledPanningMode;
 
             /// <inheritdoc />
             protected override bool HasContextMenu => Element.HasContextMenu;
@@ -113,9 +113,9 @@ namespace Nodify.Avalonia.Interactivity
 
             private bool IsPanningAllowed()
                 => !Element.DisablePanning
-                    && (NodifyEditor.AllowPanningWhileSelecting || !Element.IsSelecting)
-                    && (NodifyEditor.AllowPanningWhileCutting || !Element.IsCutting)
-                    && (NodifyEditor.AllowPanningWhilePushingItems || !Element.IsPushingItems);
+                    && (Element.AllowPanningWhileSelecting || !Element.IsSelecting)
+                    && (Element.AllowPanningWhileCutting || !Element.IsCutting)
+                    && (Element.AllowPanningWhilePushingItems || !Element.IsPushingItems);
         }
 
         /// <summary>

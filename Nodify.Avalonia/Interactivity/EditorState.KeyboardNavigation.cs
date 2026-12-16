@@ -65,7 +65,7 @@ namespace Nodify.Avalonia.Interactivity
                         Element.UpdateDragging(dragging);
                         Element.EndDragging();
 
-                        if (NodifyEditor.PanViewportOnKeyboardDrag)
+                        if (Element.PanViewportOnKeyboardDrag)
                         {
                             var panning = new Vector(-dragDirection.X * navigationStepSize, dragDirection.Y * navigationStepSize);
                             Element.UpdatePanning(panning);
@@ -90,17 +90,17 @@ namespace Nodify.Avalonia.Interactivity
                     if (FocusedElement() is ItemContainer itemContainer)
                     {
                         itemContainer.Select(SelectionType.Invert);
-                        if (NodifyEditor.AutoPanOnNodeFocus)
+                        if (Element.AutoPanOnNodeFocus)
                         {
-                            Element.BringIntoView(((IKeyboardFocusTarget<ItemContainer>)itemContainer).Bounds, NodifyEditor.BringIntoViewEdgeOffset);
+                            Element.BringIntoView(((IKeyboardFocusTarget<ItemContainer>)itemContainer).Bounds, Element.BringIntoViewEdgeOffset);
                         }
                     }
                     else if (FocusedElement() is ConnectionContainer connectionContainer)
                     {
                         connectionContainer.Select(SelectionType.Invert);
-                        if (NodifyEditor.AutoPanOnNodeFocus)
+                        if (Element.AutoPanOnNodeFocus)
                         {
-                            Element.BringIntoView(((IKeyboardFocusTarget<ConnectionContainer>)connectionContainer).Bounds, NodifyEditor.BringIntoViewEdgeOffset);
+                            Element.BringIntoView(((IKeyboardFocusTarget<ConnectionContainer>)connectionContainer).Bounds, Element.BringIntoViewEdgeOffset);
                         }
                     }
 
@@ -149,10 +149,10 @@ namespace Nodify.Avalonia.Interactivity
             {
                 double cellSize = Element.GridCellSize;
 
-                if (cellSize >= NodifyEditor.MinimumNavigationStepSize)
+                if (cellSize >= Element.MinimumNavigationStepSize)
                     return cellSize;
 
-                int factor = (int)Math.Ceiling(NodifyEditor.MinimumNavigationStepSize / cellSize);
+                int factor = (int)Math.Ceiling(Element.MinimumNavigationStepSize / cellSize);
                 return factor * cellSize / Element.ViewportZoom;
             }
 

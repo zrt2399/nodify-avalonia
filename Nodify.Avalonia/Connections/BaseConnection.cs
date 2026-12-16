@@ -125,9 +125,6 @@ namespace Nodify.Avalonia.Connections
     {
         #region Attached Properties (Selection)
 
-        /// <summary>Whether to prioritize <see cref="BaseConnection"/> controls inside custom connection wrappers when resolving the target for IsSelectable/IsSelected.</summary>
-        public static bool PrioritizeBaseConnectionForSelection { get; set; } = true;
-
         public static readonly AttachedProperty<bool> IsSelectableProperty =
             AvaloniaProperty.RegisterAttached<BaseConnection, Control, bool>("IsSelectable", defaultValue: false);
 
@@ -588,9 +585,9 @@ namespace Nodify.Avalonia.Connections
         }
 
         /// <summary>
-        /// Gets whether this connection has a context menu (either a <see cref="Control.ContextMenu"/> or a <see cref="HasCustomContextMenu"/>).
+        /// Gets whether this connection has a context menu (a <see cref="Control.ContextMenu"/>, a <see cref="Control.ContextFlyout"/> or a <see cref="HasCustomContextMenu"/>).
         /// </summary>
-        public bool HasContextMenu => ContextMenu != null || HasCustomContextMenu;
+        public bool HasContextMenu => ContextMenu != null || ContextFlyout != null || HasCustomContextMenu;
 
         #endregion
 
@@ -1294,6 +1291,8 @@ namespace Nodify.Avalonia.Connections
             {
                 this.ReleaseMouseCapture(e);
             }
+
+            base.OnPointerReleased(e);
         }
     }
 }

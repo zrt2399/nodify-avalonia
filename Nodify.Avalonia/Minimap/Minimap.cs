@@ -154,18 +154,39 @@ namespace Nodify.Avalonia
         /// Gets or sets whether panning cancellation is allowed (see
         /// <see cref="EditorGestures.MinimapGestures.CancelAction"/>). Default true.
         /// </summary>
-        public static bool AllowPanningCancellation { get; set; } = true;
+        public static readonly StyledProperty<bool> AllowPanningCancellationProperty =
+            AvaloniaProperty.Register<Minimap, bool>(nameof(AllowPanningCancellation), true);
+
+        public bool AllowPanningCancellation
+        {
+            get => GetValue(AllowPanningCancellationProperty);
+            set => SetValue(AllowPanningCancellationProperty, value);
+        }
 
         /// <summary>
         /// Determines whether toggled panning mode is enabled, allowing the user to start and end
         /// the drag-viewport interaction in two clicks instead of a press-hold-release.
         /// </summary>
-        public static bool EnableToggledPanningMode { get; set; }
+        public static readonly StyledProperty<bool> EnableToggledPanningModeProperty =
+            AvaloniaProperty.Register<Minimap, bool>(nameof(EnableToggledPanningMode), false);
+
+        public bool EnableToggledPanningMode
+        {
+            get => GetValue(EnableToggledPanningModeProperty);
+            set => SetValue(EnableToggledPanningModeProperty, value);
+        }
 
         /// <summary>
         /// Defines the distance to pan when using directional input (such as arrow keys).
         /// </summary>
-        public static double NavigationStepSize { get; set; } = 50d;
+        public static readonly StyledProperty<double> NavigationStepSizeProperty =
+            AvaloniaProperty.Register<Minimap, double>(nameof(NavigationStepSize), 50d);
+
+        public double NavigationStepSize
+        {
+            get => GetValue(NavigationStepSizeProperty);
+            set => SetValue(NavigationStepSizeProperty, value);
+        }
 
         // Despite the name, this stores the raw pan-start pointer location (graph space), not a
         // resolved viewport — cancel re-derives the viewport via SetViewportLocation (transform + clamp).

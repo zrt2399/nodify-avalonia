@@ -80,7 +80,7 @@
                       HorizontalScrollBarVisibility="Auto"
                       VerticalScrollBarVisibility="Auto"
                       Grid.Column="1">
-            <nodify:NodifyEditor x:Name="Editor"
+            <nodify:NodifyEditor EnableCuttingLinePreview="True" x:Name="Editor"
                                  ItemsSource="{Binding States}"
                                  SelectedItem="{Binding SelectedState}"
                                  SelectedItems="{Binding SelectedStates}"
@@ -89,6 +89,11 @@
                                  DisconnectConnectorCommand="{Binding DisconnectStateCommand}"
                                  ConnectionCompletedCommand="{Binding CreateTransitionCommand}"
                                  RemoveConnectionCommand="{Binding DeleteTransitionCommand}">
+                <nodify:NodifyEditor.Styles>
+                    <Style Selector=":is(connections|Connector)">
+                        <Setter Property="EnableStickyConnections" Value="True" />
+                    </Style>
+                </nodify:NodifyEditor.Styles>
                 <nodify:NodifyEditor.PendingConnectionTemplate>
                     <DataTemplate DataType="{x:Type local:TransitionViewModel}">
                         <connections:PendingConnection Source="{Binding Source, Mode=OneWayToSource}"

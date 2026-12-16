@@ -100,7 +100,7 @@
         <DataTemplate DataType="wf:SubWorkflowDesignerViewModel">
             <Grid>
                 <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
-                    <nodify:NodifyEditor x:Name="Editor"
+                    <nodify:NodifyEditor AutoRegisterConnectionsLayer="False" x:Name="Editor"
                                          ItemsSource="{Binding Steps}"
                                          SelectedItem="{Binding SelectedStep, Mode=TwoWay}"
                                          Connections="{Binding Connections}"
@@ -139,7 +139,7 @@
 
         <DataTemplate DataType="wf:MainWorkflowDesignerViewModel">
             <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
-                <nodify:NodifyEditor ItemsSource="{Binding Steps}"
+                <nodify:NodifyEditor AutoRegisterConnectionsLayer="False" ItemsSource="{Binding Steps}"
                                      SelectedItem="{Binding SelectedStep, Mode=TwoWay}"
                                      Connections="{Binding Connections}"
                                      InputGestures="{Binding EditorGestures}"

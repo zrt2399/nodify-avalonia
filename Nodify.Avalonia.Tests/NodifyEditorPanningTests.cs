@@ -185,23 +185,41 @@ public sealed class NodifyEditorPanningTests
         editor.BeginPanning();
         editor.UpdatePanning(new Vector(20, 10));
         Assert.Equal(new Point(30, 50), editor.ViewportLocation);
-        var previous = NodifyEditor.AllowPanningCancellation;
-        try
-        {
-            NodifyEditor.AllowPanningCancellation = true;
-            if (cancel)
-                editor.CancelPanning();
-            else
-                editor.EndPanning();
-            Assert.Equal(cancel ? source.ViewportLocation : new Point(30, 50), editor.ViewportLocation);
-        }
-        finally
-        {
-            NodifyEditor.AllowPanningCancellation = previous;
-        }
+        editor.AllowPanningCancellation = true;
+        if (cancel)
+            editor.CancelPanning();
+        else
+            editor.EndPanning();
+        Assert.Equal(cancel ? source.ViewportLocation : new Point(30, 50), editor.ViewportLocation);
 
         source.ViewportLocation = new Point(120, 90);
         Assert.Equal(source.ViewportLocation, editor.ViewportLocation);
+    }
+
+    [AvaloniaFact]
+    public void PanningAtFractionalZoom_OnlyReportsOverflowOnClippedAxes()
+    {
+        var editor = new NodifyEditor { Width = 400, Height = 300 };
+        using var fixture = TestWindowFixture.Show(editor);
+        editor.ItemsExtent = new Rect(0, 0, 200, 150);
+        editor.ViewportZoom = 0.93;
+        editor.ViewportLocation = new Point(-100, -66.5);
+
+        editor.BeginPanning();
+        editor.UpdatePanning(new Vector(-0.4, -0.4));
+        Assert.Equal(editor.Viewport, editor.Extent);
+        Assert.Equal(default, editor.Offset);
+
+        editor.UpdatePanning(new Vector(-100, 0));
+        Assert.Equal(editor.Viewport.Width + 0.4, editor.Extent.Width, 10);
+        Assert.Equal(0.4, editor.Offset.X, 10);
+        Assert.Equal(editor.Viewport.Height, editor.Extent.Height);
+
+        editor.UpdatePanning(new Vector(100, 150));
+        Assert.Equal(editor.Viewport.Width, editor.Extent.Width);
+        Assert.True(editor.Extent.Height > editor.Viewport.Height);
+        Assert.Equal(default, editor.Offset);
+        editor.EndPanning();
     }
 
     [AvaloniaFact]

@@ -257,7 +257,32 @@
         </Style>
     </UserControl.Styles>
     <Grid>
-        <nodify:NodifyEditor x:Name="Editor" Background="Transparent"
+        <nodify:NodifyEditor AutoPanningTickRate="{Binding AutoPanningTickRate, Source={x:Static local:EditorSettings.Instance}}"
+                             AllowCuttingCancellation="{Binding AllowCuttingCancellation, Source={x:Static local:EditorSettings.Instance}}"
+                             AllowPushItemsCancellation="{Binding AllowPushItemsCancellation, Source={x:Static local:EditorSettings.Instance}}"
+                             AllowDraggingCancellation="{Binding AllowDraggingCancellation, Source={x:Static local:EditorSettings.Instance}}"
+                             EnableSnappingCorrection="{Binding EnableSnappingCorrection, Source={x:Static local:EditorSettings.Instance}}"
+                             EnableCuttingLinePreview="{Binding EnableCuttingLinePreview, Source={x:Static local:EditorSettings.Instance}}"
+                             EnableToggledCuttingMode="{Binding EnableToggledCutting, Source={x:Static local:EditorSettings.Instance}}"
+                             EnableToggledPushingItemsMode="{Binding EnableToggledPushingItems, Source={x:Static local:EditorSettings.Instance}}"
+                             EnableRenderingContainersOptimizations="{Binding EnableRenderingOptimizations, Source={x:Static local:EditorSettings.Instance}}"
+                             OptimizeRenderingMinimumContainers="{Binding OptimizeRenderingMinimumNodes, Source={x:Static local:EditorSettings.Instance}}"
+                             OptimizeRenderingZoomOutPercent="{Binding OptimizeRenderingZoomOutPercent, Source={x:Static local:EditorSettings.Instance}}"
+                             FitToScreenExtentMargin="{Binding FitToScreenExtentMargin, Source={x:Static local:EditorSettings.Instance}}"
+                             EnableDraggingContainersOptimizations="{Binding EnableDraggingOptimizations, Source={x:Static local:EditorSettings.Instance}}"
+                             AllowPanningCancellation="{Binding AllowPanningCancellation, Source={x:Static local:EditorSettings.Instance}}"
+                             AllowSelectionCancellation="{Binding AllowSelectionCancellation, Source={x:Static local:EditorSettings.Instance}}"
+                             AllowPanningWhileSelecting="{Binding AllowPanningWhileSelecting, Source={x:Static local:EditorSettings.Instance}}"
+                             AllowPanningWhileCutting="{Binding AllowPanningWhileCutting, Source={x:Static local:EditorSettings.Instance}}"
+                             AllowPanningWhilePushingItems="{Binding AllowPanningWhilePushingItems, Source={x:Static local:EditorSettings.Instance}}"
+                             AllowZoomingWhileSelecting="{Binding AllowZoomingWhileSelecting, Source={x:Static local:EditorSettings.Instance}}"
+                             AllowZoomingWhileCutting="{Binding AllowZoomingWhileCutting, Source={x:Static local:EditorSettings.Instance}}"
+                             AllowZoomingWhilePushingItems="{Binding AllowZoomingWhilePushingItems, Source={x:Static local:EditorSettings.Instance}}"
+                             AllowZoomingWhilePanning="{Binding AllowZoomingWhilePanning, Source={x:Static local:EditorSettings.Instance}}"
+                             EnableToggledPanningMode="{Binding EnableToggledPanning, Source={x:Static local:EditorSettings.Instance}}"
+                             EnableToggledSelectingMode="{Binding EnableToggledSelecting, Source={x:Static local:EditorSettings.Instance}}"
+                             MouseActionSuppressionThreshold="{Binding MouseActionSuppressionThreshold, Source={x:Static local:EditorSettings.Instance}}"
+                             x:Name="Editor" Background="Transparent"
                              ItemsSource="{Binding Nodes}"
                              SelectedItem="{Binding SelectedNode}"
                              SelectedItems="{Binding SelectedNodes}"
@@ -290,6 +315,9 @@
                 <!-- ConnectionTemplate is driven from code-behind based on EditorSettings.ConnectionStyle
                      (see NodifyEditorView.axaml.cs) so all connection styles can be exercised at runtime. -->
                 <Style Selector="connections|PendingConnection" x:DataType="editor:PendingConnectionViewModel">
+                    <Setter Property="MaxHotKeys" Value="{Binding MaxHotKeys, Source={x:Static local:EditorSettings.Instance}}" />
+                    <Setter Property="HotKeysDisplayMode" Value="{Binding HotKeysDisplayMode, Source={x:Static local:EditorSettings.Instance}}" />
+                    <Setter Property="EnableHitTesting" Value="{Binding EnablePendingConnectionHitTesting, Source={x:Static local:EditorSettings.Instance}}" />
                     <Setter Property="CompletedCommand"
                             Value="{Binding Graph.CreateConnectionCommand}" />
                     <Setter Property="Source"
@@ -358,6 +386,13 @@
                     </Setter>
                 </Style>
 
+                <Style Selector=":is(connections|Connector)">
+                    <Setter Property="AllowPendingConnectionCancellation" Value="{Binding AllowPendingConnectionCancellation, Source={x:Static local:EditorSettings.Instance}}" />
+                    <Setter Property="EnableOptimizations" Value="{Binding EnableConnectorOptimizations, Source={x:Static local:EditorSettings.Instance}}" />
+                    <Setter Property="OptimizeSafeZone" Value="{Binding OptimizeSafeZone, Source={x:Static local:EditorSettings.Instance}}" />
+                    <Setter Property="OptimizeMinimumSelectedItems" Value="{Binding OptimizeMinimumSelectedItems, Source={x:Static local:EditorSettings.Instance}}" />
+                    <Setter Property="EnableStickyConnections" Value="{Binding EnableStickyConnectors, Source={x:Static local:EditorSettings.Instance}}" />
+                </Style>
                 <Style Selector="connections|Connector" x:DataType="editor:ConnectorViewModel">
                     <Setter Property="Anchor"
                             Value="{Binding Anchor, Mode=OneWayToSource}" />
@@ -397,6 +432,8 @@
                 </Style>
 
                 <Style Selector="nodify|ItemContainer" x:DataType="editor:NodeViewModel">
+                    <Setter Property="PreserveSelectionOnRightClick" Value="{Binding PreserveSelectionOnRightClick, Source={x:Static local:EditorSettings.Instance}}" />
+                    <Setter Property="EnableToggledDraggingMode" Value="{Binding EnableToggledDragging, Source={x:Static local:EditorSettings.Instance}}" />
                     <Setter Property="BorderThickness" Value="2" />
                     <Setter Property="SelectedBorderThickness" Value="4" />
                     <Setter Property="Location"
@@ -495,7 +532,9 @@
               Panel.ZIndex="-2" >
         </Grid>
 
-        <nodify:Minimap ItemsSource="{Binding ItemsSource, ElementName=Editor}"
+        <nodify:Minimap AllowPanningCancellation="{Binding AllowMinimapPanningCancellation, Source={x:Static local:EditorSettings.Instance}}"
+                        EnableToggledPanningMode="{Binding EnableMinimapToggledPanning, Source={x:Static local:EditorSettings.Instance}}"
+                        ItemsSource="{Binding ItemsSource, ElementName=Editor}"
                         ViewportSize="{Binding ViewportSize, ElementName=Editor}"
                         ViewportLocation="{Binding ViewportLocation, ElementName=Editor}"
                         IsVisible="{Binding ShowMinimap, Source={x:Static local:PlaygroundSettings.Instance}}"

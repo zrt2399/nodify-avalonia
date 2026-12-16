@@ -52,7 +52,7 @@ indicates how a real-time or pending area selection would affect the container.
 
 `IsDraggable` controls pointer and keyboard movement. The default optimized drag updates
 `PreviewLocation` while the item moves and commits `Location` when the drag ends. If the
-static `NodifyEditor.EnableDraggingContainersOptimizations` property is `false`, `Location`
+`NodifyEditor.EnableDraggingContainersOptimizations` property is `false`, `Location`
 changes during the drag instead. The container exposes the same operation programmatically:
 
 ```csharp

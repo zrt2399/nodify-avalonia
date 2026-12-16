@@ -11,9 +11,6 @@ namespace Nodify.Avalonia.Shapes
     {
         public override void Initialize()
         {
-            NodifyEditor.EnableDraggingContainersOptimizations = false;
-            NodifyEditor.EnableCuttingLinePreview = true;
-
             EditorGestures.Mappings.Connection.Disconnect.Value = new AnyGesture(
                 new PointerGesture(MouseAction.LeftClick, KeyModifiers.Alt),
                 new PointerGesture(MouseAction.RightClick));

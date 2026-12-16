@@ -85,7 +85,7 @@ into the control.
 
 Pending connection targeting uses Avalonia hit testing. Check these conditions:
 
-- `PendingConnection.EnableHitTesting` is `true`; this is the default and is a static setting.
+- `PendingConnection.EnableHitTesting` is `true`; this is the default for each pending connection.
 - The target is a `Connector`, `NodeInput`, `NodeOutput`, or another connector-derived
   control inside the same editor.
 - A custom connector has nonzero bounds and a hit-testable visual. The built-in themes use a
@@ -137,7 +137,7 @@ Start with the built-in defaults and measure the interaction that is slow:
 - Keep node and connection templates small. The editor does not promise data virtualization,
   so every visual and binding still contributes cost.
 
-The optimization thresholds are static and affect all editors. Change them only after
+The optimization thresholds apply to each editor independently. Change them only after
 profiling a representative graph.
 
 ## Where should I report a defect?

@@ -9,10 +9,6 @@ namespace Nodify.Avalonia.Workflow
     {
         public override void Initialize()
         {
-            // The main workflow renders its connections through an explicit LineConnection
-            // template, so the auto-registered connections layer is disabled.
-            NodifyEditor.AutoRegisterConnectionsLayer = false;
-
             AvaloniaXamlLoader.Load(this);
         }
 

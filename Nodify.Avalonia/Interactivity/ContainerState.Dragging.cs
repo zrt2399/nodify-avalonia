@@ -18,9 +18,9 @@ namespace Nodify.Avalonia.Interactivity
             // Set only via explicit cancel/end paths; a capture-loss exit counts as a non-canceled end, not a cancellation.
             public bool Canceled { get; private set; } = false;
 
-            protected override bool CanCancel => NodifyEditor.AllowDraggingCancellation;
+            protected override bool CanCancel => Element.Editor.AllowDraggingCancellation;
 
-            protected override bool IsToggle => ContainerState.EnableToggledDraggingMode;
+            protected override bool IsToggle => Element.EnableToggledDraggingMode;
 
             protected override InputGesture DragGesture => Element.ActualGestures.ItemContainer.Drag;
 

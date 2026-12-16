@@ -434,9 +434,8 @@ zoom. Its binding mode is two-way by default:
 <Setter Property="Location" Value="{Binding Location}" />
 ```
 
-Set the per-editor `GridCellSize` property to change the grid interval. The static
-`NodifyEditor.EnableSnappingCorrection` property controls final snap correction for every
-editor. See [Item containers](item-containers.md) for drag events, preview locations, and
+Set the per-editor `GridCellSize` property to change the grid interval. The
+`NodifyEditor.EnableSnappingCorrection` property controls final snap correction for this editor. See [Item containers](item-containers.md) for drag events, preview locations, and
 locking.
 
 ## Draw a background grid

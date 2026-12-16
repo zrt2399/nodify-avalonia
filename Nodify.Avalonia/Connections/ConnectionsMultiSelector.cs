@@ -91,10 +91,7 @@ namespace Nodify.Avalonia.Connections
             base.OnApplyTemplate(e);
             Editor = this.FindAncestorOfType<NodifyEditor>();
 
-            if (NodifyEditor.AutoRegisterConnectionsLayer)
-            {
-                Editor?.RegisterNavigationLayer(this);
-            }
+            Editor?.SetConnectionsNavigationLayer(this);
         }
 
         #endregion
@@ -178,9 +175,9 @@ namespace Nodify.Avalonia.Connections
         /// </summary>
         protected virtual void OnConnectionElementFocused(IKeyboardFocusTarget<ConnectionContainer> target)
         {
-            if (NodifyEditor.AutoPanOnNodeFocus)
+            if (Editor?.AutoPanOnNodeFocus == true)
             {
-                Editor?.BringIntoView(target.Bounds, NodifyEditor.BringIntoViewEdgeOffset);
+                Editor.BringIntoView(target.Bounds, Editor.BringIntoViewEdgeOffset);
             }
         }
 

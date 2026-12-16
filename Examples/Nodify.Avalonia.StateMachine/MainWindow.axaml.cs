@@ -12,9 +12,6 @@ namespace Nodify.StateMachine
         {
             InitializeComponent();
 
-            Connector.EnableStickyConnections = true;
-            NodifyEditor.EnableCuttingLinePreview = true;
-
             EditorGestures.Mappings.Connection.Disconnect.Unbind();
             EditorGestures.Mappings.Editor.ZoomModifierKey = KeyModifiers.Control;
             EditorGestures.Mappings.Editor.PanWithMouseWheel = true;

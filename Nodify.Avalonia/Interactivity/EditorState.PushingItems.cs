@@ -30,10 +30,10 @@ namespace Nodify.Avalonia.Interactivity
             protected override bool CanBegin => !Element.IsSelecting && !Element.IsPanning && !Element.IsCutting;
 
             /// <inheritdoc />
-            protected override bool CanCancel => NodifyEditor.AllowPushItemsCancellation;
+            protected override bool CanCancel => Element.AllowPushItemsCancellation;
 
             /// <inheritdoc />
-            protected override bool IsToggle => NodifyEditor.EnableToggledPushingItemsMode;
+            protected override bool IsToggle => Element.EnableToggledPushingItemsMode;
 
             /// <inheritdoc />
             protected override bool HasContextMenu => Element.HasContextMenu;
@@ -56,11 +56,11 @@ namespace Nodify.Avalonia.Interactivity
                     Element.UpdatePushedArea(new Vector(delta.X, delta.Y));
                     _prevPosition = Element.MouseLocation;
                 }
-                else if (Math.Abs(Element.MouseLocation.X - _prevPosition.X) >= NodifyEditor.MouseActionSuppressionThreshold)
+                else if (Math.Abs(Element.MouseLocation.X - _prevPosition.X) >= Element.MouseActionSuppressionThreshold)
                 {
                     Element.BeginPushingItems(_prevPosition, Orientation.Horizontal);
                 }
-                else if (Math.Abs(Element.MouseLocation.Y - _prevPosition.Y) >= NodifyEditor.MouseActionSuppressionThreshold)
+                else if (Math.Abs(Element.MouseLocation.Y - _prevPosition.Y) >= Element.MouseActionSuppressionThreshold)
                 {
                     Element.BeginPushingItems(_prevPosition, Orientation.Vertical);
                 }

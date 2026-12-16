@@ -14,42 +14,114 @@ namespace Nodify.Avalonia
 {
     public partial class NodifyEditor : IKeyboardNavigationLayer, IKeyboardNavigationLayerGroup
     {
-        #region Static Configuration
+        private DecoratorsControl? _decoratorsLayer;
+        private ConnectionsMultiSelector? _connectionsLayer;
+
+        internal void SetDecoratorsNavigationLayer(DecoratorsControl? layer)
+        {
+            UpdateNavigationLayer(_decoratorsLayer, layer, AutoRegisterDecoratorsLayer);
+            _decoratorsLayer = layer;
+        }
+
+        internal void SetConnectionsNavigationLayer(ConnectionsMultiSelector? layer)
+        {
+            UpdateNavigationLayer(_connectionsLayer, layer, AutoRegisterConnectionsLayer);
+            _connectionsLayer = layer;
+        }
+
+        private void UpdateNavigationLayer(IKeyboardNavigationLayer? previous, IKeyboardNavigationLayer? layer, bool enabled)
+        {
+            if (previous != null && (previous != layer || !enabled) && _navigationLayers.Contains(previous))
+                RemoveNavigationLayer(previous.Id);
+            if (enabled && layer != null)
+                RegisterNavigationLayer(layer);
+        }
+
+        #region Configuration
 
         /// <summary>
         /// Gets or sets the default viewport edge offset applied when bringing an item into view as a result of keyboard focus.
         /// </summary>
-        public static double BringIntoViewEdgeOffset { get; set; } = 32d;
+        public static readonly StyledProperty<double> BringIntoViewEdgeOffsetProperty =
+            AvaloniaProperty.Register<NodifyEditor, double>(nameof(BringIntoViewEdgeOffset), 32d);
+
+        public double BringIntoViewEdgeOffset
+        {
+            get => GetValue(BringIntoViewEdgeOffsetProperty);
+            set => SetValue(BringIntoViewEdgeOffsetProperty, value);
+        }
 
         /// <summary>
         /// Automatically focus the first container when the navigation layer changes or the editor gets focused.
         /// </summary>
-        public static bool AutoFocusFirstElement { get; set; } = true;
+        public static readonly StyledProperty<bool> AutoFocusFirstElementProperty =
+            AvaloniaProperty.Register<NodifyEditor, bool>(nameof(AutoFocusFirstElement), true);
+
+        public bool AutoFocusFirstElement
+        {
+            get => GetValue(AutoFocusFirstElementProperty);
+            set => SetValue(AutoFocusFirstElementProperty, value);
+        }
 
         /// <summary>
         /// Automatically pan the viewport when a node is focused via keyboard navigation.
         /// </summary>
-        public static bool AutoPanOnNodeFocus { get; set; } = true;
+        public static readonly StyledProperty<bool> AutoPanOnNodeFocusProperty =
+            AvaloniaProperty.Register<NodifyEditor, bool>(nameof(AutoPanOnNodeFocus), true);
+
+        public bool AutoPanOnNodeFocus
+        {
+            get => GetValue(AutoPanOnNodeFocusProperty);
+            set => SetValue(AutoPanOnNodeFocusProperty, value);
+        }
 
         /// <summary>
         /// Automatically registers the decorators layer for keyboard navigation.
         /// </summary>
-        public static bool AutoRegisterDecoratorsLayer { get; set; } = false;
+        public static readonly StyledProperty<bool> AutoRegisterDecoratorsLayerProperty =
+            AvaloniaProperty.Register<NodifyEditor, bool>(nameof(AutoRegisterDecoratorsLayer), false);
+
+        public bool AutoRegisterDecoratorsLayer
+        {
+            get => GetValue(AutoRegisterDecoratorsLayerProperty);
+            set => SetValue(AutoRegisterDecoratorsLayerProperty, value);
+        }
 
         /// <summary>
         /// Automatically registers the connections layer for keyboard navigation.
         /// </summary>
-        public static bool AutoRegisterConnectionsLayer { get; set; } = true;
+        public static readonly StyledProperty<bool> AutoRegisterConnectionsLayerProperty =
+            AvaloniaProperty.Register<NodifyEditor, bool>(nameof(AutoRegisterConnectionsLayer), true);
+
+        public bool AutoRegisterConnectionsLayer
+        {
+            get => GetValue(AutoRegisterConnectionsLayerProperty);
+            set => SetValue(AutoRegisterConnectionsLayerProperty, value);
+        }
 
         /// <summary>
         /// Indicates whether the viewport should automatically pan to follow elements moved via keyboard dragging.
         /// </summary>
-        public static bool PanViewportOnKeyboardDrag { get; set; } = true;
+        public static readonly StyledProperty<bool> PanViewportOnKeyboardDragProperty =
+            AvaloniaProperty.Register<NodifyEditor, bool>(nameof(PanViewportOnKeyboardDrag), true);
+
+        public bool PanViewportOnKeyboardDrag
+        {
+            get => GetValue(PanViewportOnKeyboardDragProperty);
+            set => SetValue(PanViewportOnKeyboardDragProperty, value);
+        }
 
         /// <summary>
         /// Defines the minimum distance to move or navigate when using directional input (such as arrow keys).
         /// </summary>
-        public static double MinimumNavigationStepSize { get; set; } = 10d;
+        public static readonly StyledProperty<double> MinimumNavigationStepSizeProperty =
+            AvaloniaProperty.Register<NodifyEditor, double>(nameof(MinimumNavigationStepSize), 10d);
+
+        public double MinimumNavigationStepSize
+        {
+            get => GetValue(MinimumNavigationStepSizeProperty);
+            set => SetValue(MinimumNavigationStepSizeProperty, value);
+        }
 
         #endregion
 

@@ -91,12 +91,12 @@ public sealed class NodifyEditorAutoPanningTests
         window.MouseDown(start, MouseButton.Left, Left);
         var anchor = editor.MouseLocation;
         var before = editor.ViewportLocation;
-        window.MouseMove(start + new Point(0, NodifyEditor.MouseActionSuppressionThreshold), Left);
+        window.MouseMove(start + new Point(0, editor.MouseActionSuppressionThreshold), Left);
         await Task.Delay(60);
         Assert.Equal(before, editor.ViewportLocation);
         Assert.Equal(default, editor.SelectedArea);
 
-        var end = start + new Point(0, NodifyEditor.MouseActionSuppressionThreshold + 1);
+        var end = start + new Point(0, editor.MouseActionSuppressionThreshold + 1);
         window.MouseMove(end, Left);
         await Task.Delay(60);
         Assert.True(editor.IsSelecting);

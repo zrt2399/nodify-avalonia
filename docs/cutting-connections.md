@@ -61,7 +61,7 @@ affects every editor in the process. Clearing it disables cutting for all regist
 Previewing dims each intersected built-in connection while the line moves:
 
 ```csharp
-NodifyEditor.EnableCuttingLinePreview = true;
+editor.EnableCuttingLinePreview = true;
 ```
 
 The editor sets the attached `CuttingLine.IsOverElement` property on each current
@@ -86,13 +86,13 @@ where the connection count or custom geometry makes that work noticeable.
 Right click or press `Escape` before releasing the cutting gesture to cancel without
 removing connections. These inputs come from `EditorGestures.NodifyEditorGestures.CancelAction`.
 
-The following settings are static and apply to every editor:
+Configure cutting on each editor.
 
 ```csharp
-NodifyEditor.AllowCuttingCancellation = true;
-NodifyEditor.EnableToggledCuttingMode = false;
-NodifyEditor.AllowPanningWhileCutting = false;
-NodifyEditor.AllowZoomingWhileCutting = true;
+editor.AllowCuttingCancellation = true;
+editor.EnableToggledCuttingMode = false;
+editor.AllowPanningWhileCutting = false;
+editor.AllowZoomingWhileCutting = true;
 ```
 
 When toggled mode is enabled, one cutting gesture starts the line and the next completes it.

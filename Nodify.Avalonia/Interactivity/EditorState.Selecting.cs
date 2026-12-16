@@ -26,10 +26,10 @@ namespace Nodify.Avalonia.Interactivity
             protected override bool CanBegin => Element.CanSelectMultipleItems && !Element.IsPanning && !Element.IsCutting && !Element.IsPushingItems;
 
             /// <inheritdoc />
-            protected override bool CanCancel => NodifyEditor.AllowSelectionCancellation;
+            protected override bool CanCancel => Element.AllowSelectionCancellation;
 
             /// <inheritdoc />
-            protected override bool IsToggle => NodifyEditor.EnableToggledSelectingMode;
+            protected override bool IsToggle => Element.EnableToggledSelectingMode;
 
             /// <inheritdoc />
             protected override bool HasContextMenu => Element.HasContextMenu;
@@ -56,7 +56,7 @@ namespace Nodify.Avalonia.Interactivity
             {
                 if (!Element.IsDraggingSelection)
                 {
-                    double threshold = NodifyEditor.MouseActionSuppressionThreshold;
+                    double threshold = Element.MouseActionSuppressionThreshold;
                     if (e.GetPosition(null).VectorSubtract(_pressPosition).SquaredLength <= threshold * threshold)
                         return;
 

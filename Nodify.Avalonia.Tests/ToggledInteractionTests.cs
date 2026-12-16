@@ -18,37 +18,20 @@ namespace Nodify.Avalonia.Tests;
 public sealed class ToggledInteractionCollection;
 
 [Collection(nameof(ToggledInteractionTests))]
-public sealed class ToggledInteractionTests : IDisposable
+public sealed class ToggledInteractionTests
 {
     private const RawInputModifiers Left = RawInputModifiers.LeftMouseButton;
     private const RawInputModifiers Middle = RawInputModifiers.MiddleMouseButton;
     private static readonly Point Start = new(40, 40);
     private static readonly Point End = new(220, 160);
 
-    private readonly bool _select = NodifyEditor.EnableToggledSelectingMode;
-    private readonly bool _pan = NodifyEditor.EnableToggledPanningMode;
-    private readonly bool _cut = NodifyEditor.EnableToggledCuttingMode;
-    private readonly bool _push = NodifyEditor.EnableToggledPushingItemsMode;
-    private readonly bool _drag = ContainerState.EnableToggledDraggingMode;
-    private readonly bool _connect = Connector.EnableStickyConnections;
-
-    public void Dispose()
-    {
-        NodifyEditor.EnableToggledSelectingMode = _select;
-        NodifyEditor.EnableToggledPanningMode = _pan;
-        NodifyEditor.EnableToggledCuttingMode = _cut;
-        NodifyEditor.EnableToggledPushingItemsMode = _push;
-        ContainerState.EnableToggledDraggingMode = _drag;
-        Connector.EnableStickyConnections = _connect;
-    }
-
     [AvaloniaTheory]
     [InlineData(false)]
     [InlineData(true)]
     public void Selecting_FirstReleaseFollowsMode_SecondClickCommits(bool toggle)
     {
-        NodifyEditor.EnableToggledSelectingMode = toggle;
         var editor = CreateEditor();
+        editor.EnableToggledSelectingMode = toggle;
         var item = AddItem(editor, new Point(90, 80));
         using var fixture = TestWindowFixture.Show(editor);
         var window = fixture.Window;
@@ -82,7 +65,6 @@ public sealed class ToggledInteractionTests : IDisposable
     public void Dragging_FirstThresholdMovePreservesTheFullPointerOffset(
         bool toggle, bool smallMotion, bool directContainer)
     {
-        ContainerState.EnableToggledDraggingMode = toggle;
         var editor = CreateEditor();
         if (directContainer)
             editor.Items.Add(new ItemContainer(editor) { Width = 80, Height = 80, Background = Brushes.Transparent });
@@ -92,6 +74,7 @@ public sealed class ToggledInteractionTests : IDisposable
         using var fixture = TestWindowFixture.Show(editor);
         var window = fixture.Window;
         var item = Assert.IsType<ItemContainer>(editor.ContainerFromIndex(0));
+        item.EnableToggledDraggingMode = toggle;
         var origin = item.Location;
         window.MouseDown(Start, MouseButton.Left, Left);
         if (smallMotion)
@@ -120,8 +103,8 @@ public sealed class ToggledInteractionTests : IDisposable
     [AvaloniaFact]
     public void Selecting_SecondClickAtSamePointEndsToggleMode()
     {
-        NodifyEditor.EnableToggledSelectingMode = true;
         var editor = CreateEditor();
+        editor.EnableToggledSelectingMode = true;
         using var fixture = TestWindowFixture.Show(editor);
         var window = fixture.Window;
 
@@ -140,8 +123,8 @@ public sealed class ToggledInteractionTests : IDisposable
     [InlineData(false)]
     public void Selecting_ReleaseUpdatesAreaWithoutMoveEvent(bool toggle)
     {
-        NodifyEditor.EnableToggledSelectingMode = toggle;
         var editor = CreateEditor();
+        editor.EnableToggledSelectingMode = toggle;
         var item = AddItem(editor, new Point(100, 100));
         using var fixture = TestWindowFixture.Show(editor);
         var window = fixture.Window;
@@ -162,8 +145,8 @@ public sealed class ToggledInteractionTests : IDisposable
     [AvaloniaFact]
     public void Selecting_MiddleButtonPan_DoesNotFinishSelection()
     {
-        NodifyEditor.EnableToggledSelectingMode = true;
         var editor = CreateEditor();
+        editor.EnableToggledSelectingMode = true;
         using var fixture = TestWindowFixture.Show(editor);
         var window = fixture.Window;
         ClickLeft(window, Start);
@@ -185,8 +168,8 @@ public sealed class ToggledInteractionTests : IDisposable
     [AvaloniaFact]
     public void Selecting_EscapeRestoresSelectionAndReleasesMouse()
     {
-        NodifyEditor.EnableToggledSelectingMode = true;
         var editor = CreateEditor();
+        editor.EnableToggledSelectingMode = true;
         var item = AddItem(editor, new Point(270, 90));
         using var fixture = TestWindowFixture.Show(editor);
         var window = fixture.Window;
@@ -204,8 +187,8 @@ public sealed class ToggledInteractionTests : IDisposable
     [AvaloniaFact]
     public void Selecting_SecondReleaseCommitsEvenIfModifiersChange()
     {
-        NodifyEditor.EnableToggledSelectingMode = true;
         var editor = CreateEditor();
+        editor.EnableToggledSelectingMode = true;
         var item = AddItem(editor, new Point(90, 80));
         using var fixture = TestWindowFixture.Show(editor);
         var window = fixture.Window;
@@ -232,8 +215,8 @@ public sealed class ToggledInteractionTests : IDisposable
     [AvaloniaFact]
     public void Selecting_EscapeBeforeSecondReleaseRestoresSelection()
     {
-        NodifyEditor.EnableToggledSelectingMode = true;
         var editor = CreateEditor();
+        editor.EnableToggledSelectingMode = true;
         var previous = AddItem(editor, new Point(270, 90));
         var inside = AddItem(editor, new Point(90, 80));
         using var fixture = TestWindowFixture.Show(editor);
@@ -260,8 +243,8 @@ public sealed class ToggledInteractionTests : IDisposable
     [InlineData(true)]
     public void Selecting_UnexpectedCaptureLoss_EndsWithoutReclaimingMouse(bool transfer)
     {
-        NodifyEditor.EnableToggledSelectingMode = true;
         var editor = CreateEditor();
+        editor.EnableToggledSelectingMode = true;
         using var fixture = TestWindowFixture.Show(editor);
         var window = fixture.Window;
         var pointer = PressLeft(window, editor, Start);
@@ -276,8 +259,8 @@ public sealed class ToggledInteractionTests : IDisposable
     [AvaloniaFact]
     public void Panning_MovesWithNoButtonDown_StopsOnSecondClick()
     {
-        NodifyEditor.EnableToggledPanningMode = true;
         var editor = CreateEditor();
+        editor.EnableToggledPanningMode = true;
         using var fixture = TestWindowFixture.Show(editor);
         var window = fixture.Window;
         window.MouseDown(Start, MouseButton.Middle, Middle);
@@ -295,9 +278,9 @@ public sealed class ToggledInteractionTests : IDisposable
     [AvaloniaFact]
     public void Cutting_LineFollowsMouseUntilSecondGesture()
     {
-        NodifyEditor.EnableToggledCuttingMode = true;
         const RawInputModifiers keys = RawInputModifiers.Alt | RawInputModifiers.Shift;
         var editor = CreateEditor();
+        editor.EnableToggledCuttingMode = true;
         using var fixture = TestWindowFixture.Show(editor);
         var window = fixture.Window;
         ClickLeft(window, Start, keys);
@@ -311,9 +294,9 @@ public sealed class ToggledInteractionTests : IDisposable
     [AvaloniaFact]
     public void PushingItems_MovesItemsBetweenClicks()
     {
-        NodifyEditor.EnableToggledPushingItemsMode = true;
         const RawInputModifiers keys = RawInputModifiers.Control | RawInputModifiers.Shift;
         var editor = CreateEditor();
+        editor.EnableToggledPushingItemsMode = true;
         var item = AddItem(editor, new Point(100, 100));
         using var fixture = TestWindowFixture.Show(editor);
         var window = fixture.Window;
@@ -331,9 +314,9 @@ public sealed class ToggledInteractionTests : IDisposable
     [InlineData(true)]
     public void Dragging_AfterThreshold_ContinuesUntilSecondClickOrEscape(bool cancel)
     {
-        ContainerState.EnableToggledDraggingMode = true;
         var editor = CreateEditor();
         var item = AddItem(editor, new Point(30, 30));
+        item.EnableToggledDraggingMode = true;
         var origin = item.Location;
         using var fixture = TestWindowFixture.Show(editor);
         var window = fixture.Window;
@@ -359,8 +342,8 @@ public sealed class ToggledInteractionTests : IDisposable
     [AvaloniaFact]
     public void Selecting_DetachingTheEditor_ReleasesMouse()
     {
-        NodifyEditor.EnableToggledSelectingMode = true;
         var editor = CreateEditor();
+        editor.EnableToggledSelectingMode = true;
         using var fixture = TestWindowFixture.Show(editor);
         var window = fixture.Window;
         var pointer = PressLeft(window, editor, Start);
@@ -374,8 +357,8 @@ public sealed class ToggledInteractionTests : IDisposable
     [AvaloniaFact]
     public void Selecting_CaptureLossBeforeFirstRelease_EndsSelection()
     {
-        NodifyEditor.EnableToggledSelectingMode = true;
         var editor = CreateEditor();
+        editor.EnableToggledSelectingMode = true;
         using var fixture = TestWindowFixture.Show(editor);
         var window = fixture.Window;
         var pointer = PressLeft(window, editor, Start);
@@ -390,8 +373,8 @@ public sealed class ToggledInteractionTests : IDisposable
     [AvaloniaFact]
     public void Panning_RightClickWithMenu_EndsWithoutOpeningMenu()
     {
-        NodifyEditor.EnableToggledPanningMode = true;
         var editor = CreateEditor();
+        editor.EnableToggledPanningMode = true;
         editor.HasCustomContextMenu = true;
         var menuRequested = false;
         editor.ContextRequested += (_, _) => menuRequested = true;
@@ -413,9 +396,9 @@ public sealed class ToggledInteractionTests : IDisposable
     [InlineData(true)]
     public void Dragging_CustomTransform_IsPreservedWhenMoving(bool translate)
     {
-        ContainerState.EnableToggledDraggingMode = true;
         var editor = CreateEditor();
         var item = AddItem(editor, new Point(30, 30));
+        item.EnableToggledDraggingMode = true;
         Transform transform = translate ? new TranslateTransform() : new ScaleTransform(1.1, 1.1);
         item.RenderTransform = transform;
         using var fixture = TestWindowFixture.Show(editor);
@@ -444,12 +427,12 @@ public sealed class ToggledInteractionTests : IDisposable
     [InlineData(true, true)]
     public void Dragging_GeneratedContainer_PreviewsUntilCommitOrCancel(bool toggle, bool cancel)
     {
-        ContainerState.EnableToggledDraggingMode = toggle;
         var editor = CreateEditor();
         editor.Items.Add(new Border { Width = 80, Height = 80, Background = Brushes.Transparent });
         using var fixture = TestWindowFixture.Show(editor);
         var window = fixture.Window;
         var item = Assert.IsType<ItemContainer>(editor.ContainerFromIndex(0));
+        item.EnableToggledDraggingMode = toggle;
         var translation = Assert.IsType<TranslateTransform>(item.RenderTransform);
         var origin = item.Location;
         var pointer = PressLeft(window, item, Start);
@@ -482,9 +465,8 @@ public sealed class ToggledInteractionTests : IDisposable
     [InlineData(true)]
     public void StickyConnection_PreviewTracksMouseUntilCompletionOrEscape(bool cancel)
     {
-        Connector.EnableStickyConnections = true;
         var editor = CreateEditor();
-        var source = new Connector { Width = 24, Height = 24, DataContext = new object() };
+        var source = new Connector { EnableStickyConnections = true, Width = 24, Height = 24, DataContext = new object() };
         var target = new Connector { Width = 24, Height = 24, DataContext = new object() };
         AddItem(editor, new Point(30, 30)).Content = source;
         AddItem(editor, new Point(230, 160)).Content = target;
@@ -529,9 +511,8 @@ public sealed class ToggledInteractionTests : IDisposable
     [InlineData(false)]
     public void StickyConnection_RejectedStartDoesNotSwallowCanvasClick(bool rejectByCommand)
     {
-        Connector.EnableStickyConnections = true;
         var editor = CreateEditor();
-        var source = new Connector { Width = 24, Height = 24, DataContext = new object() };
+        var source = new Connector { EnableStickyConnections = true, Width = 24, Height = 24, DataContext = new object() };
         if (rejectByCommand)
             editor.ConnectionStartedCommand = new DenyConnectionCommand();
         else
@@ -566,9 +547,8 @@ public sealed class ToggledInteractionTests : IDisposable
     [InlineData(false)]
     public void StickyConnection_ProgrammaticCompletionReleasesMouse(bool cancel)
     {
-        Connector.EnableStickyConnections = true;
         var editor = CreateEditor();
-        var source = new Connector { Width = 24, Height = 24, DataContext = new object() };
+        var source = new Connector { EnableStickyConnections = true, Width = 24, Height = 24, DataContext = new object() };
         int completed = 0;
         source.PendingConnectionCompleted += (_, e) =>
         {
@@ -601,9 +581,8 @@ public sealed class ToggledInteractionTests : IDisposable
     [AvaloniaFact]
     public void StickyConnection_CanceledDuringReleaseDoesNotRestoreCapture()
     {
-        Connector.EnableStickyConnections = true;
         var editor = CreateEditor();
-        var source = new Connector { Width = 24, Height = 24, DataContext = new object() };
+        var source = new Connector { EnableStickyConnections = true, Width = 24, Height = 24, DataContext = new object() };
         AddItem(editor, new Point(30, 30)).Content = source;
         using var fixture = TestWindowFixture.Show(editor);
         var window = fixture.Window;
@@ -620,9 +599,8 @@ public sealed class ToggledInteractionTests : IDisposable
     [AvaloniaFact]
     public void StickyConnection_KeyboardCanRestartAfterProgrammaticCancel()
     {
-        Connector.EnableStickyConnections = true;
         var editor = CreateEditor();
-        var source = new Connector { Width = 24, Height = 24, DataContext = new object() };
+        var source = new Connector { EnableStickyConnections = true, Width = 24, Height = 24, DataContext = new object() };
         AddItem(editor, new Point(30, 30)).Content = source;
         using var fixture = TestWindowFixture.Show(editor);
         var window = fixture.Window;

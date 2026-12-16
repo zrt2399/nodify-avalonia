@@ -44,7 +44,7 @@ namespace Nodify.Avalonia.Helpers
 
                 Point result = container.Location + new Vector(r.X, r.Y);
 
-                if (NodifyEditor.EnableSnappingCorrection && (r.X != 0 || r.Y != 0))
+                if (_editor.EnableSnappingCorrection && (r.X != 0 || r.Y != 0))
                 {
                     var x = (int)result.X / _editor.GridCellSize * _editor.GridCellSize;
                     var y = (int)result.Y / _editor.GridCellSize * _editor.GridCellSize;
@@ -86,7 +86,7 @@ namespace Nodify.Avalonia.Helpers
 
                     Point result = container.Location + new Vector(r.X, r.Y);
 
-                    if (NodifyEditor.EnableSnappingCorrection)
+                    if (_editor.EnableSnappingCorrection)
                     {
                         var x = (int)result.X / _editor.GridCellSize * _editor.GridCellSize;
                         var y = (int)result.Y / _editor.GridCellSize * _editor.GridCellSize;

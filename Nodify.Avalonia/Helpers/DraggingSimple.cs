@@ -47,7 +47,7 @@ namespace Nodify.Avalonia.Helpers
                 ItemContainer container = _selectedContainers[i];
                 Point result = container.Location;
 
-                if (NodifyEditor.EnableSnappingCorrection)
+                if (_editor.EnableSnappingCorrection)
                 {
                     result = new Point((int)result.X / _editor.GridCellSize * _editor.GridCellSize,(int)result.Y / _editor.GridCellSize * _editor.GridCellSize);
                 }

@@ -11,8 +11,6 @@ namespace Nodify.Avalonia.Shapes
         {
             InitializeComponent();
 
-            PendingConnection.HotKeysDisplayMode = HotKeysDisplayMode.All;
-
             AddHandler(GotFocusEvent, OnPreviewGotFocus, RoutingStrategies.Tunnel, handledEventsToo: true);
         }
 

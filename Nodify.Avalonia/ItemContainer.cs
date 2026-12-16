@@ -288,7 +288,27 @@ namespace Nodify.Avalonia
         /// container has no <see cref="Control.ContextMenu"/>. When false (default),
         /// right-click only selects a container that has a context menu (so the menu applies to it).
         /// </summary>
-        public static bool PreserveSelectionOnRightClick { get; set; }
+        public static readonly StyledProperty<bool> PreserveSelectionOnRightClickProperty =
+            AvaloniaProperty.Register<ItemContainer, bool>(nameof(PreserveSelectionOnRightClick), false);
+
+        public bool PreserveSelectionOnRightClick
+        {
+            get => GetValue(PreserveSelectionOnRightClickProperty);
+            set => SetValue(PreserveSelectionOnRightClickProperty, value);
+        }
+
+        /// <summary>
+        /// Determines whether toggled dragging mode is enabled, allowing the user to start and end
+        /// the drag interaction in two steps with the same input gesture.
+        /// </summary>
+        public static readonly StyledProperty<bool> EnableToggledDraggingModeProperty =
+            AvaloniaProperty.Register<ItemContainer, bool>(nameof(EnableToggledDraggingMode), false);
+
+        public bool EnableToggledDraggingMode
+        {
+            get => GetValue(EnableToggledDraggingModeProperty);
+            set => SetValue(EnableToggledDraggingModeProperty, value);
+        }
 
         /// <summary>
         /// Gets or sets whether this container draws a custom context menu (not via <see cref="Control.ContextMenu"/>).
@@ -301,9 +321,9 @@ namespace Nodify.Avalonia
         }
 
         /// <summary>
-        /// Gets whether this container has a context menu (either a <see cref="Control.ContextMenu"/> or a <see cref="HasCustomContextMenu"/>).
+        /// Gets whether this container has a context menu (a <see cref="Control.ContextMenu"/>, a <see cref="Control.ContextFlyout"/> or a <see cref="HasCustomContextMenu"/>).
         /// </summary>
-        public bool HasContextMenu => ContextMenu != null || HasCustomContextMenu;
+        public bool HasContextMenu => ContextMenu != null || ContextFlyout != null || HasCustomContextMenu;
 
         /// <summary>
         /// The <see cref="NodifyEditor"/> that owns this <see cref="ItemContainer"/>.
@@ -540,6 +560,8 @@ namespace Nodify.Avalonia
             {
                 this.ReleaseMouseCapture(e);
             }
+
+            base.OnPointerReleased(e);
         }
 
         /// <inheritdoc />

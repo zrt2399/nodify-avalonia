@@ -49,10 +49,7 @@ namespace Nodify.Avalonia
 
             Editor = this.FindAncestorOfType<NodifyEditor>();
 
-            if (NodifyEditor.AutoRegisterDecoratorsLayer)
-            {
-                Editor?.RegisterNavigationLayer(this);
-            }
+            Editor?.SetDecoratorsNavigationLayer(this);
         }
 
         #region Keyboard Navigation (IKeyboardNavigationLayer)
@@ -132,9 +129,9 @@ namespace Nodify.Avalonia
         /// </summary>
         protected virtual void OnElementFocused(IKeyboardFocusTarget<DecoratorContainer> target)
         {
-            if (NodifyEditor.AutoPanOnNodeFocus)
+            if (Editor?.AutoPanOnNodeFocus == true)
             {
-                Editor?.BringIntoView(target.Bounds, NodifyEditor.BringIntoViewEdgeOffset);
+                Editor.BringIntoView(target.Bounds, Editor.BringIntoViewEdgeOffset);
             }
         }
 

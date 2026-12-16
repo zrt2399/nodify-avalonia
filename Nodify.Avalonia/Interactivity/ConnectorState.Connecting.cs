@@ -18,8 +18,8 @@ namespace Nodify.Avalonia.Interactivity
         public class Connecting : DragState<Connector>
         {
             protected override bool HasContextMenu => Element.HasContextMenu;
-            protected override bool CanCancel => Connector.AllowPendingConnectionCancellation;
-            protected override bool IsToggle => Connector.EnableStickyConnections;
+            protected override bool CanCancel => Element.AllowPendingConnectionCancellation;
+            protected override bool IsToggle => Element.EnableStickyConnections;
 
             protected override InputGesture DragGesture => Element.ActualGestures.Connector.Connect;
             protected override InputGesture? CancelGesture => Element.ActualGestures.Connector.CancelAction;

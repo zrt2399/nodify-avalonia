@@ -126,9 +126,9 @@ namespace Nodify.Avalonia.Connections
         }
 
         /// <summary>
-        /// Gets whether this connector has a context menu (either a <see cref="Control.ContextMenu"/> or a <see cref="HasCustomContextMenu"/>).
+        /// Gets whether this connector has a context menu (a <see cref="Control.ContextMenu"/>, a <see cref="Control.ContextFlyout"/> or a <see cref="HasCustomContextMenu"/>).
         /// </summary>
-        public bool HasContextMenu => ContextMenu != null || HasCustomContextMenu;
+        public bool HasContextMenu => ContextMenu != null || ContextFlyout != null || HasCustomContextMenu;
 
         #endregion
 
@@ -181,27 +181,62 @@ namespace Nodify.Avalonia.Connections
         /// <summary>
         /// Gets or sets the safe zone outside the editor's viewport that will not trigger optimizations.
         /// </summary>
-        public static double OptimizeSafeZone = 1000d;
+        public static readonly StyledProperty<double> OptimizeSafeZoneProperty =
+            AvaloniaProperty.Register<Connector, double>(nameof(OptimizeSafeZone), 1000d);
+
+        public double OptimizeSafeZone
+        {
+            get => GetValue(OptimizeSafeZoneProperty);
+            set => SetValue(OptimizeSafeZoneProperty, value);
+        }
 
         /// <summary>
         /// Gets or sets the minimum selected items needed to trigger optimizations when outside of the <see cref="OptimizeSafeZone"/>.
         /// </summary>
-        public static uint OptimizeMinimumSelectedItems = 100;
+        public static readonly StyledProperty<uint> OptimizeMinimumSelectedItemsProperty =
+            AvaloniaProperty.Register<Connector, uint>(nameof(OptimizeMinimumSelectedItems), 100);
+
+        public uint OptimizeMinimumSelectedItems
+        {
+            get => GetValue(OptimizeMinimumSelectedItemsProperty);
+            set => SetValue(OptimizeMinimumSelectedItemsProperty, value);
+        }
 
         /// <summary>
         /// Gets or sets if <see cref="Connector"/>s should enable optimizations based on <see cref="OptimizeSafeZone"/> and <see cref="OptimizeMinimumSelectedItems"/>.
         /// </summary>
-        public static bool EnableOptimizations = false;
+        public static readonly StyledProperty<bool> EnableOptimizationsProperty =
+            AvaloniaProperty.Register<Connector, bool>(nameof(EnableOptimizations), false);
+
+        public bool EnableOptimizations
+        {
+            get => GetValue(EnableOptimizationsProperty);
+            set => SetValue(EnableOptimizationsProperty, value);
+        }
 
         /// <summary>
         /// Gets or sets whether cancelling a pending connection is allowed.
         /// </summary>
-        public static bool AllowPendingConnectionCancellation { get; set; } = true;
+        public static readonly StyledProperty<bool> AllowPendingConnectionCancellationProperty =
+            AvaloniaProperty.Register<Connector, bool>(nameof(AllowPendingConnectionCancellation), true);
+
+        public bool AllowPendingConnectionCancellation
+        {
+            get => GetValue(AllowPendingConnectionCancellationProperty);
+            set => SetValue(AllowPendingConnectionCancellationProperty, value);
+        }
 
         /// <summary>
         /// Gets or sets whether the connection should be completed in two steps.
         /// </summary>
-        public static bool EnableStickyConnections { get; set; }
+        public static readonly StyledProperty<bool> EnableStickyConnectionsProperty =
+            AvaloniaProperty.Register<Connector, bool>(nameof(EnableStickyConnections), false);
+
+        public bool EnableStickyConnections
+        {
+            get => GetValue(EnableStickyConnectionsProperty);
+            set => SetValue(EnableStickyConnectionsProperty, value);
+        }
 
         private Point _lastUpdatedContainerPosition;
         private Point _pendingConnectionEndPosition;
@@ -381,6 +416,8 @@ namespace Nodify.Avalonia.Connections
             {
                 this.ReleaseMouseCapture(e);
             }
+
+            base.OnPointerReleased(e);
         }
 
         /// <inheritdoc />
