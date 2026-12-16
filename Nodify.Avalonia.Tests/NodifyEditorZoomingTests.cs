@@ -1,6 +1,7 @@
 using System;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -50,6 +51,40 @@ public sealed class NodifyEditorZoomingTests
         Wheel(fixture.Window, editor, new Vector(0, 1), RawInputModifiers.Control);
 
         Assert.Equal(Math.Pow(2.0, 1.0 / 3.0), editor.ViewportZoom, 12);
+    }
+
+    [AvaloniaFact]
+    public void CtrlWheel_InScrollPresenter_KeepsTheGraphPointUnderThePointer()
+    {
+        var editor = CreateEditor();
+        editor.ActualGestures.Editor.PanWithMouseWheel = true;
+        var presenter = new ScrollContentPresenter { Content = editor };
+        using var fixture = TestWindowFixture.Show(presenter);
+        editor.ItemsExtent = new Rect(0, 0, 500, 540);
+        editor.ViewportZoom = 0.4;
+        editor.ViewportLocation = new Point(-400, -175);
+
+        var pointer = new Point(340, 260);
+        var anchor = editor.ViewportLocation + pointer / editor.ViewportZoom;
+        var window = fixture.Window;
+        var position = editor.TranslatePoint(pointer, window)!.Value;
+        window.MouseMove(position);
+        for (int i = 0; i < 12; i++)
+        {
+            window.MouseWheel(position, new Vector(0, i < 6 ? 1 : -1), RawInputModifiers.Control);
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+
+            var actual = (anchor - editor.ViewportLocation) * editor.ViewportZoom;
+            Assert.Equal(pointer.X, actual.X, 6);
+            Assert.Equal(pointer.Y, actual.Y, 6);
+            if (i == 5)
+            {
+                Assert.Equal(1.6, editor.ViewportZoom, 10);
+                Assert.True(presenter.Offset.X > 0 && presenter.Offset.Y > 0);
+            }
+        }
+        Assert.Equal(0.4, editor.ViewportZoom, 10);
     }
 
     private static NodifyEditor CreateEditor()

@@ -11,8 +11,8 @@ namespace Nodify.Avalonia.Interactivity
     {
         internal sealed class Dragging : InputElementStateStack<ItemContainer>.DragState
         {
-            private Point _initial;
-            private Point _previous;
+            private readonly Point _initial;
+            private readonly Point _firstMove;
             private Point _current;
 
             // Set only via explicit cancel/end paths; a capture-loss exit counts as a non-canceled end, not a cancellation.
@@ -26,19 +26,16 @@ namespace Nodify.Avalonia.Interactivity
 
             protected override InputGesture? CancelGesture => Element.ActualGestures.ItemContainer.CancelAction;
 
-            public Dragging(InputElementStateStack<ItemContainer> stack) : base(stack)
+            public Dragging(InputElementStateStack<ItemContainer> stack, Point pressPosition, Point firstMove) : base(stack)
             {
+                PositionElement = Element.Editor;
+                _initial = pressPosition;
+                _current = pressPosition;
+                _firstMove = firstMove;
             }
 
-            // Seed the drag origin from the event position in graph space; the container handles captured events before the editor refreshes Editor.MouseLocation.
             protected override void OnBegin(RoutedEventArgs e)
             {
-                // Use the editor as PositionElement so DragState.EndDrag's right-drag
-                // context-menu suppression threshold is measured in editor space.
-                PositionElement = Element.Editor;
-
-                _initial = GetGraphPosition(e);
-                _current = _initial;
                 Element.IsSelected = true;
                 Element.IsPreviewingLocation = true;
                 Element.RaiseEvent(new VectorEventArgs
@@ -46,24 +43,34 @@ namespace Nodify.Avalonia.Interactivity
                     Vector = new Vector(_initial.X, _initial.Y),
                     RoutedEvent = ItemContainer.DragStartedEvent
                 });
-                _previous = _initial;
+                Element.Editor.DragAutoPanned += MoveTo;
+                // The move that crossed the threshold was handled by the previous state.
+                MoveTo(_firstMove);
             }
 
             // Read the current event position so deltas aren't one event behind the captured container input.
             protected override void OnMouseMove(PointerEventArgs e)
+                => MoveTo(Element.Editor.GetLocationInsideEditor(e));
+
+            private void MoveTo(Point position)
             {
-                _current = Element.Editor.GetLocationInsideEditor(e);
-                var delta = _current - _previous;
+                if (position == _current)
+                    return;
+
+                var delta = position - _current;
+                _current = position;
                 Element.RaiseEvent(new VectorEventArgs
                 {
                     Vector = new Vector(delta.X, delta.Y),
                     RoutedEvent = ItemContainer.DragDeltaEvent
                 });
-                _previous = _current;
             }
 
             protected override void OnEnd(RoutedEventArgs e)
             {
+                if (e is PointerReleasedEventArgs release)
+                    MoveTo(Element.Editor.GetLocationInsideEditor(release));
+
                 RaiseDragCompleted(canceled: false);
                 base.OnEnd(e);  // pops the dragging state → SelectingState.Enter runs
             }
@@ -76,6 +83,7 @@ namespace Nodify.Avalonia.Interactivity
 
             private void RaiseDragCompleted(bool canceled)
             {
+                Element.Editor.DragAutoPanned -= MoveTo;
                 Canceled = canceled;
                 Element.IsPreviewingLocation = false;
                 var delta = _current - _initial;
@@ -86,11 +94,6 @@ namespace Nodify.Avalonia.Interactivity
                     RoutedEvent = ItemContainer.DragCompletedEvent
                 });
             }
-
-            private Point GetGraphPosition(RoutedEventArgs e)
-                => e is PointerEventArgs pointerArgs
-                    ? Element.Editor.GetLocationInsideEditor(pointerArgs)
-                    : Element.Editor.MouseLocation;
         }
     }
 }

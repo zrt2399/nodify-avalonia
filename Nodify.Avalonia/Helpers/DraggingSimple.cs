@@ -1,5 +1,4 @@
 ﻿using System.Collections.Generic;
-using System.Linq;
 using Avalonia;
 
 namespace Nodify.Avalonia.Helpers
@@ -24,10 +23,10 @@ namespace Nodify.Avalonia.Helpers
         public IReadOnlyCollection<ItemContainer> Containers => _selectedContainers;
         public Vector Offset => _dragOffset;
 
-        public DraggingSimple(NodifyEditor editor, IEnumerable<ItemContainer> containers)
+        public DraggingSimple(NodifyEditor editor, List<ItemContainer> containers)
         {
             _editor = editor;
-            _selectedContainers = containers.Where(c => c.IsDraggable).ToList();
+            _selectedContainers = containers;
         }
 
         public void Abort(Vector change)

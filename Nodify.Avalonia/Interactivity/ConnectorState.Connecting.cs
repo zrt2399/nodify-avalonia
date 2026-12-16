@@ -34,7 +34,28 @@ namespace Nodify.Avalonia.Interactivity
             }
 
             protected override void OnBegin(RoutedEventArgs e)
-                => Element.BeginConnecting();
+            {
+                Element.BeginConnecting();
+                if (!Element.IsPendingConnection)
+                {
+                    ResetDrag();
+                    return;
+                }
+
+                // EndConnecting and CancelConnecting can also be called without a pointer
+                // release, including when the connection was started from the keyboard.
+                Element.PropertyChanged += OnConnectionChanged;
+            }
+
+            private void OnConnectionChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+            {
+                if (e.Property != Connector.IsPendingConnectionProperty || Element.IsPendingConnection)
+                    return;
+
+                Element.PropertyChanged -= OnConnectionChanged;
+                ResetDrag();
+                Element.ReleaseMouseCapture();
+            }
 
             protected override void OnEnd(RoutedEventArgs e)
                 => Element.EndConnecting();

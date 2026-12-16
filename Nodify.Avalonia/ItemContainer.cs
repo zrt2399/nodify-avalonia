@@ -494,6 +494,8 @@ namespace Nodify.Avalonia
 
         private bool? _isPreviewingSelection;
         private bool _isPreviewingLocation;
+        private IPointer? _dragPointer;
+        internal TranslateTransform? DragTransform { get; set; }
         private Size? _desiredSizeForSelection;
         private Thickness _selectedMargin;
 
@@ -528,7 +530,7 @@ namespace Nodify.Avalonia
         /// <inheritdoc />
         protected override void OnPointerReleased(PointerReleasedEventArgs e)
         {
-            InputProcessor.ProcessEvent(e);
+            InputProcessor.ProcessPointerReleased(this, e);
 
             // Release the mouse capture if all the mouse buttons are released and there's no
             // interaction still in progress.
@@ -555,12 +557,23 @@ namespace Nodify.Avalonia
         /// <inheritdoc />
         protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
         {
+            if (InputProcessor.TryRestoreCapture(this, e))
+            {
+                _dragPointer = e.Pointer;
+                return;
+            }
+
+            _dragPointer = null;
             InputProcessor.ProcessEvent(e);
         }
 
         /// <inheritdoc />
         protected override void OnKeyUp(KeyEventArgs e)
-            => InputProcessor.ProcessEvent(e);
+        {
+            InputProcessor.ProcessEvent(e);
+            if (!InputProcessor.RequiresInputCapture && _dragPointer?.Captured == this)
+                _dragPointer.Capture(null);
+        }
 
         /// <inheritdoc />
         protected override void OnKeyDown(KeyEventArgs e)

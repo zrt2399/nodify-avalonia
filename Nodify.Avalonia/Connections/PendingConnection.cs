@@ -1,12 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Linq;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Collections;
 using Avalonia.Controls;
-using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
 using Avalonia.Data;
@@ -279,29 +277,40 @@ namespace Nodify.Avalonia.Connections
             Opacity = 0;
         }
 
-        /// <inheritdoc />
-        protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+        // A cached editor can replace its preview when the page is shown again.
+        // Only the preview in the visual tree should handle the routed events.
+        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
         {
-            base.OnApplyTemplate(e);
-
-            if (Editor != null)
-            {
-                Editor.RemoveHandler(Connector.PendingConnectionStartedEvent, new PendingConnectionEventHandler(OnPendingConnectionStarted));
-                Editor.RemoveHandler(Connector.PendingConnectionDragEvent, new PendingConnectionEventHandler(OnPendingConnectionDrag));
-                Editor.RemoveHandler(Connector.PendingConnectionCompletedEvent, new PendingConnectionEventHandler(OnPendingConnectionCompleted));
-                Editor.RemoveHandler(InputElement.KeyUpEvent, new EventHandler<KeyEventArgs>(OnKeyUp));
-            }
-
+            base.OnAttachedToVisualTree(e);
             Editor = this.FindAncestorOfType<NodifyEditor>();
-
             if (Editor != null)
             {
                 Editor.AddHandler(Connector.PendingConnectionStartedEvent, new PendingConnectionEventHandler(OnPendingConnectionStarted));
                 Editor.AddHandler(Connector.PendingConnectionDragEvent, new PendingConnectionEventHandler(OnPendingConnectionDrag));
                 Editor.AddHandler(Connector.PendingConnectionCompletedEvent, new PendingConnectionEventHandler(OnPendingConnectionCompleted));
-                Editor.AddHandler(InputElement.KeyUpEvent, new EventHandler<KeyEventArgs>(OnKeyUp), RoutingStrategies.Tunnel | RoutingStrategies.Bubble, handledEventsToo: true);
+                Editor.AddHandler(InputElement.KeyUpEvent, OnKeyUp, RoutingStrategies.Tunnel | RoutingStrategies.Bubble, handledEventsToo: true);
                 SetAllowOnlyConnectorsAttached(Editor, AllowOnlyConnectors);
             }
+        }
+
+        protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            if (Editor != null)
+            {
+                Editor.RemoveHandler(Connector.PendingConnectionStartedEvent, new PendingConnectionEventHandler(OnPendingConnectionStarted));
+                Editor.RemoveHandler(Connector.PendingConnectionDragEvent, new PendingConnectionEventHandler(OnPendingConnectionDrag));
+                Editor.RemoveHandler(Connector.PendingConnectionCompletedEvent, new PendingConnectionEventHandler(OnPendingConnectionCompleted));
+                Editor.RemoveHandler(InputElement.KeyUpEvent, OnKeyUp);
+                Editor.ClearValue(AllowOnlyConnectorsAttachedProperty);
+                Editor = null;
+            }
+
+            SetConnectionTarget(null);
+            HideHotKeys();
+            if (IsVisible)
+                SetCurrentValue(IsVisibleProperty, false);
+
+            base.OnDetachedFromVisualTree(e);
         }
 
         #region Event Handlers
@@ -506,18 +515,12 @@ namespace Nodify.Avalonia.Connections
         {
             _hotKeysSource = null;
 
-            if (_hotKeys.Count > 0)
+            foreach (var (ctrl, _) in _hotKeys)
             {
-                var adornerLayer = Editor != null ? AdornerLayer.GetAdornerLayer(Editor) : null;
-                if (adornerLayer != null)
-                {
-                    foreach (var (ctrl, _) in _hotKeys)
-                    {
-                        adornerLayer.Children.Remove(ctrl);
-                    }
-                }
-                _hotKeys.Clear();
+                if (ctrl.Parent is AdornerLayer layer)
+                    layer.Children.Remove(ctrl);
             }
+            _hotKeys.Clear();
         }
 
         #endregion

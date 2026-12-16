@@ -141,7 +141,7 @@ namespace Nodify.Avalonia.Interactivity
                         Element.Select(selectionType);
                     }
 
-                    PushState(new Dragging(Stack));
+                    PushState(new Dragging(Stack, _initialPosition, currentPosition));
                 }
 
                 private static SelectionHelper.SelectionType GetSelectionTypeForDragging(

@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using Nodify.Avalonia.Extensions;
+using Nodify.Avalonia.Helpers;
 using Nodify.Avalonia.Helpers.Gestures;
 
 namespace Nodify.Avalonia.Interactivity
@@ -60,6 +61,7 @@ namespace Nodify.Avalonia.Interactivity
         protected Visual PositionElement { get; set; }
 
         private InteractionState _interactionState;
+        private MouseButton _endingButton;
         private Point _initialPosition;
 
         /// <summary>
@@ -73,38 +75,31 @@ namespace Nodify.Avalonia.Interactivity
 
         void IInputHandler.HandleEvent(RoutedEventArgs e)
         {
-            if (_interactionState == InteractionState.Ready && TryBeginDragging(e))
+            if (_interactionState == InteractionState.Ready)
+            {
+                TryBeginDragging(e);
+                return;
+            }
+
+            if (TryEndDragging(e) || TryCancelDragging(e))
             {
                 return;
             }
 
-            if (_interactionState == InteractionState.Ending && TryEndDragging(e))
+            if (_interactionState != InteractionState.InProgress || !TrySuppressContextMenu(e))
             {
-                return;
+                HandleEvent(e);
             }
-
-            if (_interactionState == InteractionState.InProgress)
-            {
-                if (TryEndDragging(e) || TryCancelDragging(e) || TrySuppressContextMenu(e))
-                {
-                    return;
-                }
-            }
-
-            TryHandleEvent(e);
         }
 
         #region Interaction logic
 
-        private bool TryBeginDragging(RoutedEventArgs e)
+        private void TryBeginDragging(RoutedEventArgs e)
         {
             if (IsInputEventPressed(e) && CanBegin && DragGesture.Matches(e.Source, e))
             {
                 BeginDrag(e);
-                return true;
             }
-
-            return false;
         }
 
         private bool TryEndDragging(RoutedEventArgs e)
@@ -126,19 +121,42 @@ namespace Nodify.Avalonia.Interactivity
         // Delay ending toggle interaction until the gesture is released
         private bool TryDeferToggleInteractionEnd(RoutedEventArgs e)
         {
-            if (IsInputEventPressed(e) && DragGesture.Matches(e.Source, e))
+            if (IsInputEventPressed(e) && MatchesToggleEnd(e))
             {
                 _interactionState = InteractionState.Ending;
+                _endingButton = e is PointerPressedEventArgs press ? press.GetChangedButton() : MouseButton.None;
                 HandleEvent(e);
+                e.Handled = true;
                 return true;
             }
 
             return false;
         }
 
+        private bool MatchesToggleEnd(RoutedEventArgs e)
+        {
+            if (DragGesture.Matches(e.Source, e))
+                return true;
+
+            // Avalonia counts a quick confirmation at the same spot as a double click.
+            // Retry only this match as a single press, without routing a second event.
+            if (e is not PointerPressedEventArgs { ClickCount: > 1 } press || TopLevel.GetTopLevel(Element) is not { } root)
+                return false;
+
+            var point = press.GetCurrentPoint(root);
+            var singlePress = new PointerPressedEventArgs(press.Source, press.Pointer, root, point.Position,
+                press.Timestamp, point.Properties, press.KeyModifiers);
+            return DragGesture.Matches(press.Source, singlePress);
+        }
+
         private bool TryEndInteraction(RoutedEventArgs e)
         {
-            if (IsInputEventReleased(e) && DragGesture.Matches(e.Source, e))
+            // The second press already matched the gesture. Modifiers can change before
+            // its button goes up, and unrelated releases must not finish the interaction.
+            bool released = _interactionState == InteractionState.Ending && _endingButton != MouseButton.None
+                ? e is PointerReleasedEventArgs release && release.InitialPressMouseButton == _endingButton
+                : IsInputEventReleased(e) && DragGesture.Matches(e.Source, e);
+            if (released)
             {
                 EndDrag(e);
                 return true;
@@ -170,12 +188,11 @@ namespace Nodify.Avalonia.Interactivity
             return false;
         }
 
-        private void TryHandleEvent(RoutedEventArgs e)
+        // A control can reject a start or finish through its public API without an input event.
+        private protected void ResetDrag()
         {
-            if (_interactionState == InteractionState.InProgress || _interactionState == InteractionState.Ending)
-            {
-                HandleEvent(e);
-            }
+            _interactionState = InteractionState.Ready;
+            RequiresInputCapture = false;
         }
 
         internal void BeginDrag(RoutedEventArgs e)
@@ -193,14 +210,27 @@ namespace Nodify.Avalonia.Interactivity
 
                 e.Handled = true;
 
+                if (_interactionState == InteractionState.Ready)
+                    return;
+
                 Element.Focus();
                 CaptureInput(e);
             }
         }
 
+        // Capture is still held after a missed release. Use the new press for both
+        // the drag origin and the right-click context menu threshold.
+        private protected void RestartDrag(PointerPressedEventArgs e)
+        {
+            OnEnd(e);
+            _initialPosition = GetInitialPosition(e);
+            OnBegin(e);
+            e.Handled = true;
+        }
+
         private void EndDrag(RoutedEventArgs e)
         {
-            _interactionState = InteractionState.Ready;
+            ResetDrag();
             HandleEvent(e);
 
             // Suppress the context menu if the mouse moved beyond the defined drag threshold
@@ -224,18 +254,15 @@ namespace Nodify.Avalonia.Interactivity
                 OnEnd(e);
                 e.Handled = true;
             }
-
-            RequiresInputCapture = false;
         }
 
         private void CancelDrag(RoutedEventArgs e)
         {
-            _interactionState = InteractionState.Ready;
+            ResetDrag();
             HandleEvent(e);
             OnCancel(e);
 
             e.Handled = true;
-            RequiresInputCapture = false;
         }
 
         #endregion

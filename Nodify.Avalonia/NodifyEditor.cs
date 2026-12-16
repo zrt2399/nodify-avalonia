@@ -324,14 +324,14 @@ namespace Nodify.Avalonia
             }
 
             _initialPanningLocation = location;
-            ViewportLocation = location;
+            SetCurrentValue(ViewportLocationProperty, location);
             IsPanning = true;
         }
 
         /// <summary>
         /// Pans the viewport by the specified <paramref name="amount"/> (graph-space units).
         /// </summary>
-        public void UpdatePanning(Vector amount) => ViewportLocation -= amount;
+        public void UpdatePanning(Vector amount) => SetCurrentValue(ViewportLocationProperty, ViewportLocation - amount);
 
         /// <summary>
         /// Ends the current panning operation, retaining the current <see cref="ViewportLocation"/>.
@@ -358,7 +358,7 @@ namespace Nodify.Avalonia
 
             if (IsPanning)
             {
-                ViewportLocation = _initialPanningLocation;
+                SetCurrentValue(ViewportLocationProperty, _initialPanningLocation);
                 IsPanning = false;
             }
         }
@@ -466,16 +466,13 @@ namespace Nodify.Avalonia
         public static readonly StyledProperty<double> BringIntoViewMaxDurationProperty = AvaloniaProperty.Register<NodifyEditor,double>(nameof(BringIntoViewMaxDuration),1d);
         public static readonly StyledProperty<bool> DisplayConnectionsOnTopProperty = AvaloniaProperty.Register<NodifyEditor,bool>(nameof(DisplayConnectionsOnTop), false);
         public static readonly StyledProperty<bool> DisableAutoPanningProperty = AvaloniaProperty.Register<NodifyEditor,bool>(nameof(DisableAutoPanning),false);
-        public static readonly StyledProperty<double> AutoPanSpeedProperty = AvaloniaProperty.Register<NodifyEditor,double>(nameof(AutoPanSpeed), 15d);
-        public static readonly StyledProperty<double> AutoPanEdgeDistanceProperty = AvaloniaProperty.Register<NodifyEditor,double>(nameof(AutoPanEdgeDistance), 15d);
+        public static readonly StyledProperty<double> AutoPanSpeedProperty = AvaloniaProperty.Register<NodifyEditor,double>(nameof(AutoPanSpeed), 4d);
+        public static readonly StyledProperty<double> AutoPanEdgeDistanceProperty = AvaloniaProperty.Register<NodifyEditor,double>(nameof(AutoPanEdgeDistance), 20d);
         public static readonly StyledProperty<IDataTemplate?> ConnectionTemplateProperty = AvaloniaProperty.Register<NodifyEditor, IDataTemplate?>(nameof(ConnectionTemplate));
         public static readonly StyledProperty<IDataTemplate?> DecoratorTemplateProperty = AvaloniaProperty.Register<NodifyEditor, IDataTemplate?>(nameof(DecoratorTemplate));
         public static readonly StyledProperty<IDataTemplate?> PendingConnectionTemplateProperty = AvaloniaProperty.Register<NodifyEditor, IDataTemplate?>(nameof(PendingConnectionTemplate));
         public static readonly StyledProperty<ControlTheme> SelectionRectangleThemeProperty = AvaloniaProperty.Register<NodifyEditor,ControlTheme>(nameof(SelectionRectangleTheme));
         public static readonly StyledProperty<ControlTheme> DecoratorContainerThemeProperty = AvaloniaProperty.Register<NodifyEditor,ControlTheme>(nameof(DecoratorContainerTheme));
-
-        private static void OnDisableAutoPanningChanged(NodifyEditor editor, AvaloniaPropertyChangedEventArgs<bool> args)
-            => editor.OnDisableAutoPanningChanged(args.NewValue.Value);
 
         /// <summary>
         /// Gets or sets the maximum animation duration in seconds for bringing a location into view.
@@ -524,7 +521,8 @@ namespace Nodify.Avalonia
         }
 
         /// <summary>
-        /// Gets or sets the maximum distance in pixels from the edge of the editor that will trigger auto-panning.
+        /// Gets or sets the edge distance in device-independent pixels that triggers auto-panning.
+        /// Defaults to 20. Captured item drags and rubber-band selections keep panning beyond the edge.
         /// </summary>
         public double AutoPanEdgeDistance
         {
@@ -610,6 +608,7 @@ namespace Nodify.Avalonia
 
         private void OnIsSelectingChanged(bool value)
         {
+            IsDraggingSelection = false;
             if (value)
                 OnItemsSelectStarted();
             else
@@ -747,10 +746,8 @@ namespace Nodify.Avalonia
 
         private static void OnGridCellSizeChanged(NodifyEditor nodifyEditor, AvaloniaPropertyChangedEventArgs<uint> avaloniaPropertyChangedEventArgs) { }
 
-        private static void OnDisablePanningChanged(NodifyEditor editor, AvaloniaPropertyChangedEventArgs<bool> avaloniaPropertyChangedEventArgs)
-        {
-            editor.OnDisableAutoPanningChanged(editor.DisableAutoPanning || editor.DisablePanning);
-        }
+        private static void OnDisablePanningChanged(NodifyEditor editor, AvaloniaPropertyChangedEventArgs<bool> args)
+            => editor.UpdateAutoPanning();
 
         /// <summary>
         /// Gets or sets the items that will be rendered in the decorators layer via <see cref="DecoratorContainer"/>s.
@@ -921,8 +918,8 @@ namespace Nodify.Avalonia
         #region Fields
 
         /// <summary>
-        /// The maximum distance the mouse can move (in pixels) during a right-click drag before the
-        /// subsequent context menu / mouse action is suppressed.
+        /// The movement threshold for starting a selection rectangle and suppressing the context
+        /// menu after a right-button drag, measured in device-independent pixels.
         /// </summary>
         public static double MouseActionSuppressionThreshold { get; set; } = 12d;
 
@@ -1013,7 +1010,7 @@ namespace Nodify.Avalonia
         {
             FocusableProperty.OverrideMetadata(typeof(NodifyEditor), new StyledPropertyMetadata<bool>(true));
             ViewportZoomProperty.Changed.AddClassHandler<NodifyEditor,double>(OnViewportZoomChanged);
-            DisableAutoPanningProperty.Changed.AddClassHandler<NodifyEditor,bool>(OnDisableAutoPanningChanged);
+            DisableAutoPanningProperty.Changed.AddClassHandler<NodifyEditor, bool>(OnDisablePanningChanged);
             MinViewportZoomProperty.Changed.AddClassHandler<NodifyEditor, double>(OnMinViewportZoomChanged);
             MaxViewportZoomProperty.Changed.AddClassHandler<NodifyEditor, double>(OnMaxViewportZoomChanged);
             ViewportLocationProperty.Changed.AddClassHandler<NodifyEditor, Point>(OnViewportLocationChanged);
@@ -1061,7 +1058,6 @@ namespace Nodify.Avalonia
         protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
         {
             base.OnApplyTemplate(e);
-            OnDisableAutoPanningChanged(DisableAutoPanning);
             ConnectionsHost = e.NameScope.Find<Control>("PART_ConnectionsHost");
             PseudoClasses.Set(ConnectionsOnTopPseudoClass, DisplayConnectionsOnTop);
             ApplyRenderingOptimizations();
@@ -1095,9 +1091,11 @@ namespace Nodify.Avalonia
         /// <inheritdoc />
         protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey)
         {
+            var translation = new TranslateTransform();
             return new ItemContainer(this)
             {
-                RenderTransform = new TranslateTransform(),
+                DragTransform = translation,
+                RenderTransform = translation,
                 RenderTransformOrigin = new RelativePoint(0, 0, RelativeUnit.Relative)
             };
         }
@@ -1394,9 +1392,31 @@ namespace Nodify.Avalonia
 
         #region Auto panning
 
+        // The container owns the drag state. Keep its last graph position in sync even
+        // when only the viewport moves, so the next pointer move applies just its own delta.
+        internal event Action<Point>? DragAutoPanned;
+
+        private bool CanAutoPan(PointerEventArgs e)
+        {
+            if (e.Pointer.Captured is ItemContainer item)
+                return item.Editor == this && IsDragging && DragAutoPanned != null;
+
+            if (ReferenceEquals(e.Pointer.Captured, this))
+            {
+                // Capture starts on press. Only a real drag may move the viewport.
+                if (IsSelecting)
+                    return IsDraggingSelection;
+
+                if (!IsCutting && !IsPushingItems)
+                    return false;
+            }
+
+            return this.IsPointerCapturedWithin(e);
+        }
+
         private void HandleAutoPanning(object? sender, EventArgs e)
         {
-            if (!IsPanning && _currentPointerArgs != null && this.IsPointerCapturedWithin(_currentPointerArgs))
+            if (!IsPanning && _currentPointerArgs != null && CanAutoPan(_currentPointerArgs))
             {
                 Point mousePosition = _currentPointerArgs.GetPosition(this);
                 double edgeDistance = AutoPanEdgeDistance;
@@ -1422,12 +1442,25 @@ namespace Nodify.Avalonia
                     y += autoPanSpeed;
                 }
 
-                ViewportLocation = new Point(x, y);
-                MouseLocation = _currentPointerArgs.GetPosition(ItemsHost);
+                var location = new Point(x, y);
+                if (location == ViewportLocation)
+                    return;
 
-                // Re-dispatch the last real PointerMoved event so the active Selecting drag
-                // calls Update(MouseLocation) with the freshly-nudged viewport position.
-                // We never re-dispatch a press event, so TryBeginDragging cannot fire twice.
+                SetCurrentValue(ViewportLocationProperty, location);
+                MouseLocation = _currentPointerArgs.GetPosition(ItemsHost);
+                if (_currentPointerArgs.Pointer.Captured is ItemContainer)
+                {
+                    DragAutoPanned?.Invoke(MouseLocation);
+                    return;
+                }
+
+                if (IsSelecting && ReferenceEquals(_currentPointerArgs.Pointer.Captured, this))
+                {
+                    UpdateSelection(MouseLocation);
+                    return;
+                }
+
+                // Other gestures still use the last move. Replaying a press could start a new drag.
                 if (_lastMoveArgs != null)
                 {
                     _lastMoveArgs.Handled = false;
@@ -1436,13 +1469,21 @@ namespace Nodify.Avalonia
             }
         }
 
-        /// <summary>
-        /// Called when the <see cref="DisableAutoPanning"/> changes.
-        /// </summary>
-        /// <param name="shouldDisable">Whether to enable or disable auto panning.</param>
+        private void UpdateAutoPanning()
+            => OnDisableAutoPanningChanged(!this.IsAttachedToVisualTree() || DisableAutoPanning || DisablePanning);
+
+        /// <inheritdoc />
+        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            base.OnAttachedToVisualTree(e);
+            // Cached views keep their template when they return to the visual tree.
+            UpdateAutoPanning();
+        }
+
+        /// <summary>Starts or stops auto-panning as the editor's attachment or panning settings change.</summary>
         protected virtual void OnDisableAutoPanningChanged(bool shouldDisable)
         {
-            if (shouldDisable) 
+            if (shouldDisable)
             {
                 _autoPanningTimer?.Stop();
             }
@@ -1568,7 +1609,7 @@ namespace Nodify.Avalonia
         {
             MouseLocation = e.GetPosition(ItemsHost);
             _currentPointerArgs = e;
-            InputProcessor.ProcessEvent(e);
+            InputProcessor.ProcessPointerReleased(this, e);
 
             var pointerProps = e.GetPointerPointProperties();
 
@@ -1587,6 +1628,10 @@ namespace Nodify.Avalonia
             {
                 e.Handled = true;
             }
+
+            // Let Avalonia raise ContextRequested for a right click that did not become a drag.
+            if (!e.Handled && e.InitialPressMouseButton == MouseButton.Right)
+                base.OnPointerReleased(e);
         }
 
         /// <inheritdoc />
@@ -1601,7 +1646,8 @@ namespace Nodify.Avalonia
         /// <inheritdoc />
         protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
         {
-            InputProcessor.ProcessEvent(e);
+            if (!InputProcessor.TryRestoreCapture(this, e))
+                InputProcessor.ProcessEvent(e);
         }
 
         /// <inheritdoc />
@@ -1619,7 +1665,7 @@ namespace Nodify.Avalonia
 
             // Release the mouse capture if there's no interaction in progress (e.g. a keyboard-driven
             // Cancel gesture ended a pan/select drag without a PointerReleased event).
-            if (!InputProcessor.RequiresInputCapture && _currentPointerArgs != null && this.IsMouseCaptured(_currentPointerArgs))
+            if (!InputProcessor.RequiresInputCapture && _currentPointerArgs?.Pointer.Captured == this)
             {
                 this.ReleaseMouseCapture(_currentPointerArgs);
             }
@@ -1808,6 +1854,8 @@ namespace Nodify.Avalonia
         }
 
         private SelectionHelper? _selectionOperation;
+
+        internal bool IsDraggingSelection { get; set; }
 
         /// <summary>
         /// Initiates a rubber-band selection operation from the current <see cref="MouseLocation"/>.
@@ -2384,9 +2432,16 @@ namespace Nodify.Avalonia
         }
 
         private IDraggingStrategy CreateDraggingStrategy(IEnumerable<ItemContainer> containers)
-            => EnableDraggingContainersOptimizations
-                ? new DraggingOptimized(this, containers)
-                : new DraggingSimple(this, containers);
+        {
+            var draggable = containers.Where(c => c.IsDraggable).ToList();
+            // The optimized strategy owns the editor's temporary translation. Explicit
+            // containers can omit it or supply a transform that must be preserved.
+            return EnableDraggingContainersOptimizations &&
+                   draggable.TrueForAll(c => c.DragTransform is { X: 0, Y: 0 } &&
+                                             ReferenceEquals(c.RenderTransform, c.DragTransform))
+                ? new DraggingOptimized(this, draggable)
+                : new DraggingSimple(this, draggable);
+        }
 
         private ItemsMovedEventArgs BuildItemsMovedArgs(IDraggingStrategy strategy)
             => new ItemsMovedEventArgs(strategy.Containers.Select(c => c.DataContext!).ToList(), strategy.Offset)

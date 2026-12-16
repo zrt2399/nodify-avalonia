@@ -22,6 +22,7 @@ public partial class NodifyEditor : ILogicalScrollable
 
     // Guards against re-entrant scrollbar updates while a programmatic scroll is in progress.
     private bool _isScrolling;
+    private bool _isUpdatingScrollbars;
 
     private Point? _viewportLocationBeforeScrolling;
 
@@ -36,6 +37,17 @@ public partial class NodifyEditor : ILogicalScrollable
             // Ignore infinite values (e.g. sent by ScrollViewer on initial layout when the
             // extent is not yet known).
             if (double.IsInfinity(value.X) || double.IsInfinity(value.Y))
+                return;
+
+            // ScrollContentPresenter applies Viewport before Extent. During zoom-out it can
+            // write back an offset clamped to the old extent before reading our new offset.
+            if (_isUpdatingScrollbars)
+                return;
+
+            // While the editor owns a panning operation, ScrollViewer can complete a layout
+            // pass with the offset from the previous viewport. That is a stale synchronization
+            // value, not a new scroll request; accepting it would overwrite the active drag.
+            if (IsPanning)
                 return;
 
             _horizontalOffset = value.X;
@@ -76,7 +88,15 @@ public partial class NodifyEditor : ILogicalScrollable
         _horizontalOffset = offset.X;
         _verticalOffset = offset.Y;
 
-        RaiseScrollInvalidated(EventArgs.Empty);
+        _isUpdatingScrollbars = true;
+        try
+        {
+            RaiseScrollInvalidated(EventArgs.Empty);
+        }
+        finally
+        {
+            _isUpdatingScrollbars = false;
+        }
     }
 
     private void UpdateViewportLocationOnScroll()

@@ -624,11 +624,27 @@ namespace Nodify.Avalonia.Connections
 
         internal const double CuttingHitTestTolerance = 2d;
 
-        protected override Geometry? CreateDefiningGeometry()
-            => CreateConnectionGeometry(includeDirectionalArrows: true);
+        private StreamGeometry? _arrowheadTarget;
+        private Geometry? _arrowheads;
 
-        internal Geometry? CreateFocusVisualGeometry()
-            => CreateConnectionGeometry(includeDirectionalArrows: true);
+        internal Geometry? CreateFocusVisualGeometry() => CreateDefiningGeometry();
+
+        // Keep the full outline for selection and cutting. Only the foreground uses two pens.
+        private protected override Geometry? CreateForegroundGeometry()
+        {
+            if (StrokeDashArray is not { Count: > 0 } || !HasArrowheads)
+            {
+                _arrowheads = null;
+                return CreateDefiningGeometry();
+            }
+
+            var (line, arrows) = CreateSeparateGeometries();
+            _arrowheads = arrows;
+            return line;
+        }
+
+        private bool HasArrowheads => ArrowSize.Width != 0d && ArrowSize.Height != 0d
+            && (ArrowEnds != ArrowHeadEnds.None || DirectionalArrowsCount > 0);
 
         internal Geometry? CreateFocusVisualOutlineGeometry(IPen focusPen)
         {
@@ -639,8 +655,11 @@ namespace Nodify.Avalonia.Connections
                 LineJoin = StrokeJoin
             };
 
-            Geometry silhouette = CreateConnectionLineGeometry().GetWidenedGeometry(widenPen);
-            Geometry? arrowheads = CreateArrowheadsGeometry();
+            var (line, arrowheads) = CreateSeparateGeometries();
+            if (line is null)
+                return null;
+
+            Geometry silhouette = line.GetWidenedGeometry(widenPen);
             if (arrowheads is null)
             {
                 return silhouette;
@@ -657,112 +676,52 @@ namespace Nodify.Avalonia.Connections
                 expandedArrowheads);
         }
 
-        private Geometry CreateConnectionLineGeometry()
+        private (Geometry? Line, Geometry? Arrowheads) CreateSeparateGeometries()
         {
-            var geometry = new StreamGeometry();
-            using StreamGeometryContext context = geometry.Open();
-            (Vector sourceOffset, Vector targetOffset) = GetOffset();
-            DrawLineGeometry(context, Source + sourceOffset, Target + targetOffset);
-            return geometry;
+            // Always dispatch through the existing virtual hook. A derived connection can
+            // decorate the line or replace it entirely. Only base-drawn arrows go here.
+            var previous = _arrowheadTarget;
+            try
+            {
+                _arrowheadTarget = HasArrowheads ? new StreamGeometry() : null;
+                var line = CreateDefiningGeometry();
+                return (line, line == null ? null : _arrowheadTarget);
+            }
+            finally
+            {
+                _arrowheadTarget = previous;
+            }
         }
 
-        private Geometry? CreateArrowheadsGeometry()
+        protected override Geometry? CreateDefiningGeometry()
         {
-            if (ArrowSize.Width == 0d || ArrowSize.Height == 0d
-                || (ArrowEnds == ArrowHeadEnds.None && DirectionalArrowsCount == 0))
-            {
-                return null;
-            }
-
-            (Vector sourceOffset, Vector targetOffset) = GetOffset();
+            var line = new StreamGeometry();
+            using var context = line.Open();
+            context.SetFillRule(FillRule.EvenOdd);
+            var (sourceOffset, targetOffset) = GetOffset();
             Point source = Source + sourceOffset;
             Point target = Target + targetOffset;
-            ((Point ArrowStartSource, Point ArrowStartTarget) ArrowStart,
-             (Point ArrowEndSource, Point ArrowEndTarget) ArrowEnd) arrows;
-            var lineGeometry = new StreamGeometry();
-            using (StreamGeometryContext lineContext = lineGeometry.Open())
-            {
-                arrows = DrawLineGeometry(
-                    lineContext,
-                    source,
-                    target);
-            }
+            var (start, end) = DrawLineGeometry(context, source, target);
+            if (!HasArrowheads)
+                return line;
 
-            var geometry = new StreamGeometry();
-            using StreamGeometryContext context = geometry.Open();
-            var reverseDirection = Direction == ConnectionDirection.Forward
-                ? ConnectionDirection.Backward
-                : ConnectionDirection.Forward;
-
+            using var arrowContext = _arrowheadTarget?.Open();
+            var arrows = arrowContext ?? context;
             if (ArrowEnds is ArrowHeadEnds.End or ArrowHeadEnds.Both)
             {
-                DrawArrowGeometry(
-                    context,
-                    arrows.ArrowEnd.ArrowEndSource,
-                    arrows.ArrowEnd.ArrowEndTarget,
-                    Direction,
-                    ArrowShape,
-                    TargetOrientation);
+                DrawArrowGeometry(arrows, end.ArrowEndSource, end.ArrowEndTarget, Direction, ArrowShape, TargetOrientation);
             }
 
             if (ArrowEnds is ArrowHeadEnds.Start or ArrowHeadEnds.Both)
             {
-                DrawArrowGeometry(
-                    context,
-                    arrows.ArrowStart.ArrowStartSource,
-                    arrows.ArrowStart.ArrowStartTarget,
-                    reverseDirection,
-                    ArrowShape,
-                    SourceOrientation);
+                var reverse = Direction == ConnectionDirection.Forward ? ConnectionDirection.Backward : ConnectionDirection.Forward;
+                DrawArrowGeometry(arrows, start.ArrowStartSource, start.ArrowStartTarget, reverse, ArrowShape, SourceOrientation);
             }
 
             if (DirectionalArrowsCount > 0)
-            {
-                DrawDirectionalArrowsGeometry(context, source, target);
-            }
+                DrawDirectionalArrowsGeometry(arrows, source, target);
 
-            return geometry;
-        }
-
-        private Geometry? CreateConnectionGeometry(bool includeDirectionalArrows)
-        {
-            var geometry = new StreamGeometry();
-            using (StreamGeometryContext context = geometry.Open())
-            {
-                context.SetFillRule(FillRule.EvenOdd);
-                (Vector sourceOffset, Vector targetOffset) = GetOffset();
-                Point source = Source + sourceOffset;
-                Point target = Target + targetOffset;
-                var (arrowStart, arrowEnd) = DrawLineGeometry(context, source, target);
-
-                if (ArrowSize.Width != 0d && ArrowSize.Height != 0d)
-                {
-                    var reverseDirection = Direction == ConnectionDirection.Forward ? ConnectionDirection.Backward : ConnectionDirection.Forward;
-                    switch (ArrowEnds)
-                    {
-                        case ArrowHeadEnds.Start:
-                            DrawArrowGeometry(context, arrowStart.ArrowStartSource, arrowStart.ArrowStartTarget, reverseDirection, ArrowShape, SourceOrientation);
-                            break;
-                        case ArrowHeadEnds.End:
-                            DrawArrowGeometry(context, arrowEnd.ArrowEndSource, arrowEnd.ArrowEndTarget, Direction, ArrowShape, TargetOrientation);
-                            break;
-                        case ArrowHeadEnds.Both:
-                            DrawArrowGeometry(context, arrowEnd.ArrowEndSource, arrowEnd.ArrowEndTarget, Direction, ArrowShape, TargetOrientation);
-                            DrawArrowGeometry(context, arrowStart.ArrowStartSource, arrowStart.ArrowStartTarget, reverseDirection, ArrowShape, SourceOrientation);
-                            break;
-                        case ArrowHeadEnds.None:
-                        default:
-                            break;
-                    }
-
-                    if (includeDirectionalArrows && DirectionalArrowsCount > 0)
-                    {
-                        DrawDirectionalArrowsGeometry(context, source, target);
-                    }
-                }
-            }
-
-            return geometry;
+            return line;
         }
 
         protected abstract ((Point ArrowStartSource, Point ArrowStartTarget), (Point ArrowEndSource, Point ArrowEndTarget)) DrawLineGeometry(StreamGeometryContext context, Point source, Point target);
@@ -859,6 +818,9 @@ namespace Nodify.Avalonia.Connections
             StrokeJoinProperty.OverrideMetadata<BaseConnection>(
                 new StyledPropertyMetadata<PenLineJoin>(PenLineJoin.Round));
 
+            AffectsMeasure<BaseConnection>(StrokeDashArrayProperty, StretchProperty);
+            AffectsGeometry<BaseConnection>(StrokeDashArrayProperty, StretchProperty);
+            AffectsRender<BaseConnection>(StrokeDashArrayProperty, StrokeProperty, StretchProperty);
             AffectsRender<BaseConnection>(SourceProperty,TargetProperty,SourceOffsetProperty,TargetOffsetProperty,SourceOffsetModeProperty,TargetOffsetModeProperty,DirectionProperty,SpacingProperty,ArrowSizeProperty,ArrowEndsProperty,ArrowShapeProperty,FillProperty);
             AffectsGeometry<BaseConnection>(SourceProperty,TargetProperty,SourceOffsetProperty,TargetOffsetProperty,SourceOffsetModeProperty,TargetOffsetModeProperty,DirectionProperty,SpacingProperty,ArrowSizeProperty,ArrowEndsProperty,ArrowShapeProperty,FillProperty);
             AffectsRender<BaseConnection>(SourceOrientationProperty, TargetOrientationProperty,
@@ -1151,13 +1113,22 @@ namespace Nodify.Avalonia.Connections
                 drawingContext.DrawRectangle(OutlineBrush, null, outlineRect, radius, radius);
             }
 
-            drawingContext.DrawRectangle(Stroke, null, rect, radius, radius);
+            drawingContext.DrawRectangle(TextBackground, null, rect, radius, radius);
         }
 
-        /// <summary>Overlay render for the text label, drawn on top of the connection geometry.</summary>
+        /// <summary>Draw solid arrowheads over dashed lines, then the text label.</summary>
         protected override void Render(DrawingContext drawingContext)
         {
             base.Render(drawingContext);
+
+            if (_arrowheads != null)
+            {
+                _arrowheads.Transform = ForegroundTransform;
+                var pen = Stroke != null && StrokeThickness > 0
+                    ? new Pen(Stroke, StrokeThickness, lineCap: StrokeLineCap, lineJoin: StrokeJoin)
+                    : null;
+                drawingContext.DrawGeometry(Fill, pen, _arrowheads);
+            }
 
             if (!string.IsNullOrEmpty(Text))
             {

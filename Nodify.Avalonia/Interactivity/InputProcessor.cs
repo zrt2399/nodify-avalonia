@@ -1,4 +1,7 @@
+using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 using System.Collections.Generic;
 
 namespace Nodify.Avalonia.Interactivity
@@ -9,6 +12,7 @@ namespace Nodify.Avalonia.Interactivity
     public partial class InputProcessor
     {
         private readonly List<IInputHandler> _handlers = new List<IInputHandler>();
+        private IPointer? _releasedMouse;
 
         /// <summary>
         /// Gets a value indicating whether the processor has ongoing interactions that require input capture to remain active.
@@ -45,17 +49,44 @@ namespace Nodify.Avalonia.Interactivity
         /// <param name="e">The input event arguments to process.</param>
         public void ProcessEvent(RoutedEventArgs e)
         {
+            _releasedMouse = null;
             RequiresInputCapture = false;
 
             for (int i = 0; i < _handlers.Count; i++)
             {
                 IInputHandler handler = _handlers[i];
-                if (!e.Handled || handler.ProcessHandledEvents)
+                if (!e.Handled || handler.ProcessHandledEvents ||
+                    (e is PointerCaptureLostEventArgs && handler.RequiresInputCapture))
                 {
                     handler.HandleEvent(e);
-                    RequiresInputCapture |= handler.RequiresInputCapture;
                 }
+
+                // A pan can consume the release while another gesture still owns capture.
+                RequiresInputCapture |= handler.RequiresInputCapture;
             }
+        }
+
+        internal void ProcessPointerReleased(Control owner, PointerReleasedEventArgs e)
+        {
+            ProcessEvent(e);
+            if (RequiresInputCapture && e.Pointer.Type == PointerType.Mouse && ReferenceEquals(e.Pointer.Captured, owner))
+            {
+                _releasedMouse = e.Pointer;
+                e.Handled = true;
+            }
+        }
+
+        // Avalonia clears mouse capture after routing PointerReleased, even for an explicit
+        // capture. Only restore that one loss. A transfer or later loss ends the gesture.
+        internal bool TryRestoreCapture(Control owner, PointerCaptureLostEventArgs e)
+        {
+            var released = _releasedMouse;
+            _releasedMouse = null;
+            if (!ReferenceEquals(released, e.Pointer) || e.Pointer.Captured != null || !owner.IsAttachedToVisualTree())
+                return false;
+
+            e.Pointer.Capture(owner);
+            return ReferenceEquals(e.Pointer.Captured, owner);
         }
     }
 }

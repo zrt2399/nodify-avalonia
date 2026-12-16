@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Nodify.Avalonia.Helpers;
@@ -13,7 +14,8 @@ namespace Nodify.Avalonia.Interactivity
         /// </summary>
         public class Panning : DragState<NodifyEditor>
         {
-            private Point _previous;
+            private Point _previousPosition;
+            private MouseButton _draggedButton;
 
             /// <inheritdoc />
             protected override InputGesture DragGesture => Element.ActualGestures.Editor.Pan;
@@ -41,33 +43,71 @@ namespace Nodify.Avalonia.Interactivity
             /// <inheritdoc />
             protected override void OnBegin(RoutedEventArgs e)
             {
-                // Delegates to the public operation API (single implementation, shared with
-                // keyboard/programmatic panning) — see NodifyEditor.BeginPanning().
                 Element.BeginPanning();
 
-                if (e is PointerEventArgs pe)
+                if (e is PointerPressedEventArgs pressed)
                 {
-                    _previous = pe.GetPosition(Element);
+                    _previousPosition = pressed.GetPosition(null);
+                    _draggedButton = IsToggle ? MouseButton.None : pressed.GetChangedButton();
                 }
+            }
+
+            /// <inheritdoc />
+            protected override void OnMouseDown(PointerPressedEventArgs e)
+            {
+                // DragState also dispatches the first press here, before calling OnBegin.
+                // Only restart if a previous press is still waiting for its release.
+                if (_draggedButton != MouseButton.None && !IsToggle && DragGesture.Matches(e.Source, e))
+                {
+                    RestartDrag(e);
+                }
+
+                base.OnMouseDown(e);
             }
 
             /// <inheritdoc />
             protected override void OnMouseMove(PointerEventArgs e)
             {
-                var current = e.GetPosition(Element);
-                Element.UpdatePanning((current - _previous) / Element.ViewportZoom);
-                _previous = current;
+                var point = e.GetCurrentPoint(null);
+                var released = _draggedButton switch
+                {
+                    MouseButton.Left => !point.Properties.IsLeftButtonPressed,
+                    MouseButton.Middle => !point.Properties.IsMiddleButtonPressed,
+                    MouseButton.Right => !point.Properties.IsRightButtonPressed,
+                    _ => false
+                };
+
+                if (released)
+                {
+                    e.Pointer.Capture(null);
+                    return;
+                }
+
+                // Map both positions through the current transform so layout shifts cancel
+                // out. Apply only this move's delta to preserve intervening wheel input.
+                var previous = _previousPosition;
+                _previousPosition = point.Position;
+                if (TopLevel.GetTopLevel(Element)?.TransformToVisual(Element) is { } toEditor)
+                {
+                    var delta = point.Position.Transform(toEditor) - previous.Transform(toEditor);
+                    Element.UpdatePanning(delta / Element.ViewportZoom);
+                }
+
+                if (_draggedButton != MouseButton.None)
+                    e.Handled = true;
             }
 
             /// <inheritdoc />
             protected override void OnEnd(RoutedEventArgs e)
             {
+                _draggedButton = MouseButton.None;
                 Element.EndPanning();
             }
 
             /// <inheritdoc />
             protected override void OnCancel(RoutedEventArgs e)
             {
+                _draggedButton = MouseButton.None;
                 Element.CancelPanning();
             }
 

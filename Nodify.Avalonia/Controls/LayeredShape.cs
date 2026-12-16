@@ -66,7 +66,7 @@ namespace Nodify.Avalonia
             _underlayShape.Bind(StretchProperty, this.GetObservable(StretchProperty), BindingPriority.Template);
             _hitTestShape = new InnerShape { IsHitTestVisible = false };
             _hitTestShape.Bind(StretchProperty, this.GetObservable(StretchProperty), BindingPriority.Template);
-            _shape = new InnerShape();
+            _shape = new InnerShape { StretchReference = _hitTestShape };
             _shape.Bind(StretchProperty, this.GetObservable(StretchProperty), BindingPriority.Template);
             _shape.Bind(FillProperty, this.GetObservable(FillProperty), BindingPriority.Template);
             _shape.Bind(StrokeProperty, this.GetObservable(StrokeProperty), BindingPriority.Template);
@@ -85,7 +85,7 @@ namespace Nodify.Avalonia
             _renderer.OnRender += OnRender;
             _underlayShape.OnCreateDefiningGeometry += OnCreateDefiningGeometry;
             _hitTestShape.OnCreateDefiningGeometry += OnCreateDefiningGeometry;
-            _shape.OnCreateDefiningGeometry += OnCreateDefiningGeometry;
+            _shape.OnCreateDefiningGeometry += CreateForegroundGeometry;
         }
 
         private void InvalidateGeometry()
@@ -137,12 +137,16 @@ namespace Nodify.Avalonia
 
         protected virtual Geometry? CreateDefiningGeometry() => null;
 
+        private protected virtual Geometry? CreateForegroundGeometry() => CreateDefiningGeometry();
+
+        private protected Transform? ForegroundTransform => _shape?.RenderedGeometry?.Transform;
+
         protected virtual void RenderBackground(DrawingContext drawingContext) { }
 
         protected new virtual void Render(DrawingContext drawingContext) { }
 
         internal Geometry? GeometryForHitTesting =>
-            _shape?.RenderedGeometry ?? CreateDefiningGeometry();
+            _hitTestShape?.RenderedGeometry ?? CreateDefiningGeometry();
 
         internal bool IsGeometryHost(Visual visual)
             => ReferenceEquals(_underlayShape, visual)
@@ -221,11 +225,27 @@ namespace Nodify.Avalonia
 
         private class InnerShape : Shape
         {
+            public Shape? StretchReference { get; init; }
+
             public event Func<Geometry?>? OnCreateDefiningGeometry;
 
             protected override Geometry? CreateDefiningGeometry()
             {
                 return OnCreateDefiningGeometry?.Invoke();
+            }
+
+            protected override Size ArrangeOverride(Size finalSize)
+            {
+                var size = base.ArrangeOverride(finalSize);
+                // A dashed shaft alone can have zero height or width. Fit it to the same
+                // bounds as the complete connection, including its arrowheads.
+                if (Stretch != Stretch.None && StretchReference?.RenderedGeometry is { } full
+                    && RenderedGeometry is { } geometry && geometry.Transform?.Value != full.Transform?.Value)
+                {
+                    geometry.Transform = full.Transform;
+                }
+
+                return size;
             }
 
             public new void InvalidateGeometry()

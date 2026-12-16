@@ -1,8 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
 using Avalonia;
-using Avalonia.Media;
 
 namespace Nodify.Avalonia.Helpers
 {
@@ -15,10 +13,10 @@ namespace Nodify.Avalonia.Helpers
         public IReadOnlyCollection<ItemContainer> Containers => _selectedContainers;
         public Vector Offset { get; private set; }
 
-        public DraggingOptimized(NodifyEditor editor, IEnumerable<ItemContainer> containers)
+        public DraggingOptimized(NodifyEditor editor, List<ItemContainer> containers)
         {
             _editor = editor;
-            _selectedContainers = containers.Where(c => c.IsDraggable).ToList();
+            _selectedContainers = containers;
         }
 
         public void Abort(Vector change)
@@ -26,7 +24,7 @@ namespace Nodify.Avalonia.Helpers
             for (var i = 0; i < _selectedContainers.Count; i++)
             {
                 ItemContainer container = _selectedContainers[i];
-                var r = (TranslateTransform)container.RenderTransform!;
+                var r = container.DragTransform!;
 
                 r.X = 0;
                 r.Y = 0;
@@ -42,7 +40,7 @@ namespace Nodify.Avalonia.Helpers
             for (var i = 0; i < _selectedContainers.Count; i++)
             {
                 ItemContainer container = _selectedContainers[i];
-                var r = (TranslateTransform)container.RenderTransform!;
+                var r = container.DragTransform!;
 
                 Point result = container.Location + new Vector(r.X, r.Y);
 
@@ -81,7 +79,7 @@ namespace Nodify.Avalonia.Helpers
                 for (var i = 0; i < _selectedContainers.Count; i++)
                 {
                     ItemContainer container = _selectedContainers[i];
-                    var r = (TranslateTransform)container.RenderTransform!;
+                    var r = container.DragTransform!;
 
                     r.X += delta.X ;
                     r.Y += delta.Y ;

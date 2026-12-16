@@ -52,8 +52,15 @@ editor.EndPanning();
 // editor.CancelPanning() restores the initial position when cancellation is enabled.
 ```
 
-The editor can auto-pan while a selection or drag approaches an edge. Control this with
-`DisableAutoPanning`, `AutoPanEdgeDistance`, and `AutoPanSpeed`.
+Pressing near an edge does not start auto-panning. To draw a selection rectangle, move
+the pointer farther than `MouseActionSuppressionThreshold` (12 DIPs by default) from
+the press point. This distance stays the same at every zoom level.
+
+During rubber-band selection or node dragging, the editor starts auto-panning within
+20 DIPs of an edge. While the editor or dragged node holds pointer capture, panning
+continues even if the pointer stops moving or crosses the edge.
+Set `AutoPanEdgeDistance` to change the trigger distance and `AutoPanSpeed` to adjust
+the speed of both gestures. Set `DisableAutoPanning="True"` to turn it off.
 
 ## Zooming
 

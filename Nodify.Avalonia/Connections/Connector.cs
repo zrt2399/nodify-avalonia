@@ -372,7 +372,7 @@ namespace Nodify.Avalonia.Connections
         /// <inheritdoc />
         protected override void OnPointerReleased(PointerReleasedEventArgs e)
         {
-            InputProcessor.ProcessEvent(e);
+            InputProcessor.ProcessPointerReleased(this, e);
 
             // Release the mouse capture if all the buttons are released and there's no interaction in progress
             var props = e.GetPointerPointProperties();
@@ -394,6 +394,9 @@ namespace Nodify.Avalonia.Connections
         /// <inheritdoc />
         protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
         {
+            if (IsPendingConnection && InputProcessor.TryRestoreCapture(this, e))
+                return;
+
             _activePointer = null;
             InputProcessor.ProcessEvent(e);
         }
