@@ -100,7 +100,7 @@ public sealed class WorkflowInteractionSettingsTests
         Assert.Equal(22, connector.GetValue(NodifyEditor.MouseActionSuppressionThresholdProperty));
         editor.MouseActionSuppressionThreshold = 6;
         Assert.Equal(6, connector.GetValue(NodifyEditor.MouseActionSuppressionThresholdProperty));
-        Assert.Equal(12, new NodifyEditor().MouseActionSuppressionThreshold);
+        Assert.Equal(4, new NodifyEditor().MouseActionSuppressionThreshold);
     }
 
     [AvaloniaTheory]

@@ -922,7 +922,7 @@ namespace Nodify.Avalonia
         /// menu after a right-button drag, measured in device-independent pixels.
         /// </summary>
         public static readonly StyledProperty<double> MouseActionSuppressionThresholdProperty =
-            AvaloniaProperty.Register<NodifyEditor, double>(nameof(MouseActionSuppressionThreshold), 12d, inherits: true);
+            AvaloniaProperty.Register<NodifyEditor, double>(nameof(MouseActionSuppressionThreshold), 4d, inherits: true);
 
         public double MouseActionSuppressionThreshold
         {
