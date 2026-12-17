@@ -1177,14 +1177,12 @@ namespace Nodify.Avalonia.Connections
         /// <inheritdoc />
         public bool HitTest(Point point)
         {
-            if (VisualRoot is not Visual root
-                || root.TranslatePoint(point, this) is not Point localPoint
-                || GeometryForHitTesting is not { } geometry)
+            if (GeometryForHitTesting is not { } geometry)
             {
                 return false;
             }
 
-            bool fillHit = Fill != null && geometry.FillContains(localPoint);
+            bool fillHit = Fill != null && geometry.FillContains(point);
             double hitThickness = Stroke != null ? Math.Max(0d, StrokeThickness) : 0d;
             if (OutlineBrush != null)
             {
@@ -1203,7 +1201,7 @@ namespace Nodify.Avalonia.Connections
                 lineCap: StrokeLineCap,
                 lineJoin: StrokeJoin);
 
-            return fillHit || geometry.StrokeContains(hitPen, localPoint);
+            return fillHit || geometry.StrokeContains(hitPen, point);
         }
 
         /// <summary>

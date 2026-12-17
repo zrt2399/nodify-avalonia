@@ -664,13 +664,7 @@ namespace Nodify.Avalonia.Connections
 
         public bool HitTest(Point point)
         {
-            if (VisualRoot is not Visual root)
-            {
-                return false;
-            }
-
-            Point? localPoint = root.TranslatePoint(point, this);
-            return localPoint is Point local && new Rect(Bounds.Size).Contains(local);
+            return new Rect(Bounds.Size).Contains(point);
         }
     }
 }
