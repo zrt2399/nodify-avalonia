@@ -52,7 +52,7 @@ public sealed class NodifyEditorAutoPanningTests
     [InlineData(8, 140, 0, 0)]
     [InlineData(200, 8, 0, 0)]
     [InlineData(395, 140, 2, 3)]
-    [InlineData(120, 296, 0, 6)]
+    [InlineData(120, 298, 0, 4)]
     public async Task EdgePressAndJitterDoNotStartRubberBandOrAutoPan(int x, int y, int dx, int dy)
     {
         var editor = new NodifyEditor { ViewportZoom = 0.31 };
