@@ -31,6 +31,10 @@ namespace Nodify.Avalonia.Playground
             get => _getter();
             set
             {
+                // ComboBox can clear SelectedValue while its items are being populated.
+                if (value is null && default(T) is not null)
+                    return;
+
                 T converted;
                 if (value is T t)
                 {
