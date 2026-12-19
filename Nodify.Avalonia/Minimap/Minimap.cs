@@ -414,7 +414,7 @@ namespace Nodify.Avalonia
                 return;
             }
 
-            ViewportLocation -= amount;
+            SetCurrentValue(ViewportLocationProperty, ViewportLocation - amount);
         }
 
         /// <summary>
@@ -564,7 +564,7 @@ namespace Nodify.Avalonia
                         maxBottom - ViewportSize.Height / 2 + MaxViewportOffset.Height));
             }
 
-            ViewportLocation = position;
+            SetCurrentValue(ViewportLocationProperty, position);
         }
 
         /// <inheritdoc />

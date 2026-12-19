@@ -113,10 +113,10 @@ public partial class NodifyEditor : ILogicalScrollable
 
         _isScrolling = true;
 
-        ViewportLocation = ScrollingMath.ComputeViewportLocationOnScroll(
+        SetCurrentValue(ViewportLocationProperty, ScrollingMath.ComputeViewportLocationOnScroll(
             ItemsExtent,
             _viewportLocationBeforeScrolling.Value,
-            new Vector(_horizontalOffset, _verticalOffset));
+            new Vector(_horizontalOffset, _verticalOffset)));
 
         // Clear the re-entrancy guard BEFORE raising invalidation so a synchronous
         // re-entry into Offset.set (should a listener raise one) starts cleanly.

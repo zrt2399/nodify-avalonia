@@ -343,14 +343,14 @@ namespace Nodify.Avalonia.Connections
                 e.Handled = true;
                 e.Canceled = !StartedCommand?.CanExecute(e.SourceConnector) ?? false;
 
-                Target = null;
-                IsVisible = !e.Canceled;
-                SourceAnchor = e.Anchor;
-                TargetAnchor = new Point(e.Anchor.X + e.OffsetX, e.Anchor.Y + e.OffsetY);
-                Source = e.SourceConnector;
+                SetCurrentValue(TargetProperty, null);
+                SetCurrentValue(IsVisibleProperty, !e.Canceled);
+                SetCurrentValue(SourceAnchorProperty, e.Anchor);
+                SetCurrentValue(TargetAnchorProperty, new Point(e.Anchor.X + e.OffsetX, e.Anchor.Y + e.OffsetY));
+                SetCurrentValue(SourceProperty, e.SourceConnector);
                 if (e.Source is Connector c)
                 {
-                    Stroke = c.BorderBrush;
+                    SetCurrentValue(StrokeProperty, c.BorderBrush);
                 }
                 if (!e.Canceled)
                 {
@@ -364,7 +364,7 @@ namespace Nodify.Avalonia.Connections
 
                 if (EnablePreview)
                 {
-                    PreviewTarget = e.SourceConnector;
+                    SetCurrentValue(PreviewTargetProperty, e.SourceConnector);
                 }
             }
         }
@@ -374,7 +374,7 @@ namespace Nodify.Avalonia.Connections
             if (!e.Handled && IsVisible)
             {
                 e.Handled = true;
-                TargetAnchor = new Point(e.Anchor.X + e.OffsetX, e.Anchor.Y + e.OffsetY);
+                SetCurrentValue(TargetAnchorProperty, new Point(e.Anchor.X + e.OffsetX, e.Anchor.Y + e.OffsetY));
 
                 if (!EnableHitTesting)
                 {
@@ -388,14 +388,14 @@ namespace Nodify.Avalonia.Connections
                     if (EnableSnapping && connector is Connector target)
                     {
                         target.UpdateAnchor();
-                        TargetAnchor = target.Anchor;
+                        SetCurrentValue(TargetAnchorProperty, target.Anchor);
                     }
 
                     SetConnectionTarget(connector);
 
                     if (EnablePreview)
                     {
-                        PreviewTarget = connector?.DataContext;
+                        SetCurrentValue(PreviewTargetProperty, connector?.DataContext);
                     }
                 }
             }
@@ -426,14 +426,14 @@ namespace Nodify.Avalonia.Connections
             if (!e.Handled && IsVisible)
             {
                 e.Handled = true;
-                IsVisible = false;
+                SetCurrentValue(IsVisibleProperty, false);
 
                 SetConnectionTarget(null);
                 HideHotKeys();
 
                 if (!e.Canceled)
                 {
-                    Target = e.TargetConnector;
+                    SetCurrentValue(TargetProperty, e.TargetConnector);
 
                     if (CompletedCommand?.CanExecute(Target) ?? false)
                     {
@@ -443,7 +443,7 @@ namespace Nodify.Avalonia.Connections
 
                 if (EnablePreview)
                 {
-                    PreviewTarget = null;
+                    SetCurrentValue(PreviewTargetProperty, null);
                 }
             }
         }

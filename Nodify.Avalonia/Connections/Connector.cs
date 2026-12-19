@@ -378,7 +378,7 @@ namespace Nodify.Avalonia.Connections
                 var thumbSize = Thumb.Bounds.Size.ToVector();
                 Vector containerMargin = Container.Bounds.Size.ToVector() - Container.DesiredSize.ToVector();
                 Point relativeLocation = Thumb.TranslatePoint((Point)(thumbSize / 2 - containerMargin/2), Container) ?? default;
-                Anchor = new Point(location.X + relativeLocation.X, location.Y + relativeLocation.Y);
+                SetCurrentValue(AnchorProperty, new Point(location.X + relativeLocation.X, location.Y + relativeLocation.Y));
             }
         }
 

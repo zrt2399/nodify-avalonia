@@ -272,7 +272,11 @@ namespace Nodify.Avalonia
         private static void OnIsSelectedChanged(ItemContainer itemContainer, AvaloniaPropertyChangedEventArgs<bool> args)
         {
             bool result = itemContainer.IsSelectable && args.NewValue.Value;
-            itemContainer.IsSelected = result;
+            if (result != args.NewValue.Value)
+            {
+                itemContainer.SetCurrentValue(IsSelectedProperty, result);
+                return;
+            }
             itemContainer.OnSelectedChanged(result);
             // Use the coerced result, not the raw new value, so a non-selectable container never
             // shows the :isselected pseudo-class.
@@ -407,19 +411,19 @@ namespace Nodify.Avalonia
             switch (type)
             {
                 case SelectionHelper.SelectionType.Append:
-                    IsSelected = true;
+                    SetCurrentValue(IsSelectedProperty, true);
                     break;
                 case SelectionHelper.SelectionType.Remove:
-                    IsSelected = false;
+                    SetCurrentValue(IsSelectedProperty, false);
                     break;
                 case SelectionHelper.SelectionType.Invert:
-                    IsSelected = !IsSelected;
+                    SetCurrentValue(IsSelectedProperty, !IsSelected);
                     break;
                 case SelectionHelper.SelectionType.Replace:
                     // Replace: deselect all nodes AND connections (mutual exclusion), then select this one.
                     Editor.UnselectAll();
                     Editor.UnselectAllConnections();
-                    IsSelected = true;
+                    SetCurrentValue(IsSelectedProperty, true);
                     break;
             }
         }
@@ -479,7 +483,7 @@ namespace Nodify.Avalonia
 
         private void OnRenderSizeChanged(object? sender, SizeChangedEventArgs args)
         {
-            ActualSize = args.NewSize;
+            SetCurrentValue(ActualSizeProperty, args.NewSize);
         }
 
         protected override bool RegisterContentPresenter(ContentPresenter presenter)

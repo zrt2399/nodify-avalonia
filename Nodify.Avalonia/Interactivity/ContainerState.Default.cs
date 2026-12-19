@@ -39,7 +39,7 @@ namespace Nodify.Avalonia.Interactivity
                 {
                     if (from is Dragging drag)
                     {
-                        Element.IsSelected = true;
+                        Element.SetCurrentValue(ItemContainer.IsSelectedProperty, true);
                         _canceled = drag.Canceled;
                     }
 

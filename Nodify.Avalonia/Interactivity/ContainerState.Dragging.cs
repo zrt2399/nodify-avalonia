@@ -36,7 +36,7 @@ namespace Nodify.Avalonia.Interactivity
 
             protected override void OnBegin(RoutedEventArgs e)
             {
-                Element.IsSelected = true;
+                Element.SetCurrentValue(ItemContainer.IsSelectedProperty, true);
                 Element.IsPreviewingLocation = true;
                 Element.RaiseEvent(new VectorEventArgs
                 {

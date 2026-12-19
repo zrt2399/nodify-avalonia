@@ -149,7 +149,7 @@ namespace Nodify.Avalonia.Connections
             var container = (d as BaseConnection)?.Container ?? d.FindAncestorOfType<ConnectionContainer>();
             if (container != null)
             {
-                container.IsSelected = e.NewValue.Value;
+                container.SetCurrentValue(ConnectionContainer.IsSelectedProperty, e.NewValue.Value);
             }
         }
 

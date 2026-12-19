@@ -194,7 +194,7 @@ namespace Nodify.Avalonia.Connections
             // Enforce IsSelectable constraint (same pattern as ItemContainer).
             if (container.IsSelected != result)
             {
-                container.IsSelected = result;
+                container.SetCurrentValue(IsSelectedProperty, result);
                 return;
             }
 
@@ -204,7 +204,7 @@ namespace Nodify.Avalonia.Connections
 
         private void OnSelectedChanged(bool newValue)
         {
-            BaseConnection.SetIsSelected(Connection, newValue);
+            Connection?.SetCurrentValue(BaseConnection.IsSelectedProperty, newValue);
             RaiseEvent(new RoutedEventArgs(newValue ? SelectedEvent : UnselectedEvent, this));
         }
 
@@ -216,13 +216,13 @@ namespace Nodify.Avalonia.Connections
             switch (type)
             {
                 case SelectionType.Append:
-                    IsSelected = true;
+                    SetCurrentValue(IsSelectedProperty, true);
                     break;
                 case SelectionType.Remove:
-                    IsSelected = false;
+                    SetCurrentValue(IsSelectedProperty, false);
                     break;
                 case SelectionType.Invert:
-                    IsSelected = !IsSelected;
+                    SetCurrentValue(IsSelectedProperty, !IsSelected);
                     break;
                 case SelectionType.Replace:
                     Selector.Select(this);

@@ -270,7 +270,7 @@ namespace Nodify.Avalonia.Nodes
 
                 if (e.KeyModifiers == ActualGestures.GroupingNode.SwitchMovementMode)
                 {
-                    MovementMode = MovementMode == GroupingMovementMode.Group ? GroupingMovementMode.Self : GroupingMovementMode.Group;
+                    SetCurrentValue(MovementModeProperty, MovementMode == GroupingMovementMode.Group ? GroupingMovementMode.Self : GroupingMovementMode.Group);
                 }
 
                 if (ActualGestures.ItemContainer.Selection.Append.Matches(e.Source, e))
@@ -286,7 +286,7 @@ namespace Nodify.Avalonia.Nodes
                     if (Container.IsSelected)
                     {
                         Editor.UnselectArea(new Rect(Container.Location, Bounds.Size), fit: true);
-                        Container.IsSelected = true;
+                        Container.SetCurrentValue(ItemContainer.IsSelectedProperty, true);
                     }
                     else
                     {
@@ -301,10 +301,10 @@ namespace Nodify.Avalonia.Nodes
                 if (MovementMode == GroupingMovementMode.Self)
                 {
                     Editor.UnselectArea(new Rect(Container.Location, Bounds.Size), fit: true);
-                    Container.IsSelected = true;
+                    Container.SetCurrentValue(ItemContainer.IsSelectedProperty, true);
                 }
 
-                MovementMode = prevMovementMode;
+                SetCurrentValue(MovementModeProperty, prevMovementMode);
             }
         }
 
@@ -325,7 +325,7 @@ namespace Nodify.Avalonia.Nodes
                 if (hasSelection)
                 {
                     Editor.UnselectArea(groupBounds, fit: true);
-                    Container.IsSelected = true;
+                    Container.SetCurrentValue(ItemContainer.IsSelectedProperty, true);
                 }
                 else
                 {

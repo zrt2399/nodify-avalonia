@@ -93,7 +93,7 @@ namespace Nodify.Avalonia.Helpers
                         result = new Point(x, y);
                     }
 
-                    container.PreviewLocation = result;
+                    container.SetCurrentValue(ItemContainer.PreviewLocationProperty, result);
 
                     container.OnPreviewLocationChanged(container.Location + new Vector(r.X, r.Y));
                 }

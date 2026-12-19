@@ -97,7 +97,7 @@ namespace Nodify.Avalonia
             editor.ScaleTransform.ScaleY = zoom;
             editor.TranslateTransform.X = -translate.X * zoom;
             editor.TranslateTransform.Y = -translate.Y * zoom;
-            editor.ViewportSize = new Size(editor.Bounds.Width / zoom, editor.Bounds.Height / zoom);
+            editor.SetCurrentValue(ViewportSizeProperty, new Size(editor.Bounds.Width / zoom, editor.Bounds.Height / zoom));
             editor.ApplyRenderingOptimizations();
             editor.OnViewportUpdated();
         }
@@ -1228,7 +1228,7 @@ namespace Nodify.Avalonia
             if (!DisableZooming)
             {
                 double prevZoom = ViewportZoom;
-                ViewportZoom *= zoom;
+                SetCurrentValue(ViewportZoomProperty, ViewportZoom * zoom);
 
                 if (Math.Abs(prevZoom - ViewportZoom) > 0.001)
                 {
@@ -1239,7 +1239,7 @@ namespace Nodify.Avalonia
                     var dist = position - (Vector)ViewportLocation;
                     var zoomedDist = dist * zoom;
                     var diff = zoomedDist - dist;
-                    ViewportLocation += diff / zoom;
+                    SetCurrentValue(ViewportLocationProperty, ViewportLocation + diff / zoom);
                 }
             }
         }
@@ -1443,12 +1443,12 @@ namespace Nodify.Avalonia
                 finally
                 {
                     // Pin the final value even if the animation is cancelled/faulted.
-                    ViewportZoom = 1d;
+                    SetCurrentValue(ViewportZoomProperty, 1d);
                 }
             }
             else
             {
-                ViewportZoom = 1d;
+                SetCurrentValue(ViewportZoomProperty, 1d);
             }
 
             onFinish?.Invoke();
@@ -2851,7 +2851,7 @@ namespace Nodify.Avalonia
                     double top = relativeTo?.Location.Y ?? containerList.Min(x => x.Location.Y);
                     foreach (var c in containerList)
                     {
-                        c.Location = new Point(c.Location.X, top);
+                        c.SetCurrentValue(ItemContainer.LocationProperty, new Point(c.Location.X, top));
                     }
                     break;
                 }
@@ -2861,7 +2861,7 @@ namespace Nodify.Avalonia
                     double left = relativeTo?.Location.X ?? containerList.Min(x => x.Location.X);
                     foreach (var c in containerList)
                     {
-                        c.Location = new Point(left, c.Location.Y);
+                        c.SetCurrentValue(ItemContainer.LocationProperty, new Point(left, c.Location.Y));
                     }
                     break;
                 }
@@ -2873,7 +2873,7 @@ namespace Nodify.Avalonia
                         : containerList.Max(x => x.Location.Y + x.Bounds.Height);
                     foreach (var c in containerList)
                     {
-                        c.Location = new Point(c.Location.X, bottom - c.Bounds.Height);
+                        c.SetCurrentValue(ItemContainer.LocationProperty, new Point(c.Location.X, bottom - c.Bounds.Height));
                     }
                     break;
                 }
@@ -2885,7 +2885,7 @@ namespace Nodify.Avalonia
                         : containerList.Max(x => x.Location.X + x.Bounds.Width);
                     foreach (var c in containerList)
                     {
-                        c.Location = new Point(right - c.Bounds.Width, c.Location.Y);
+                        c.SetCurrentValue(ItemContainer.LocationProperty, new Point(right - c.Bounds.Width, c.Location.Y));
                     }
                     break;
                 }
@@ -2897,7 +2897,7 @@ namespace Nodify.Avalonia
                         : containerList.Average(c => c.Location.Y + c.Bounds.Height / 2);
                     foreach (var c in containerList)
                     {
-                        c.Location = new Point(c.Location.X, mid - c.Bounds.Height / 2);
+                        c.SetCurrentValue(ItemContainer.LocationProperty, new Point(c.Location.X, mid - c.Bounds.Height / 2));
                     }
                     break;
                 }
@@ -2909,7 +2909,7 @@ namespace Nodify.Avalonia
                         : containerList.Average(c => c.Location.X + c.Bounds.Width / 2);
                     foreach (var c in containerList)
                     {
-                        c.Location = new Point(center - c.Bounds.Width / 2, c.Location.Y);
+                        c.SetCurrentValue(ItemContainer.LocationProperty, new Point(center - c.Bounds.Width / 2, c.Location.Y));
                     }
                     break;
                 }
@@ -2935,7 +2935,7 @@ namespace Nodify.Avalonia
         {
             foreach (var container in SelectedContainers)
             {
-                container.IsDraggable = false;
+                container.SetCurrentValue(ItemContainer.IsDraggableProperty, false);
             }
         }
 
@@ -2946,7 +2946,7 @@ namespace Nodify.Avalonia
         {
             foreach (var container in SelectedContainers)
             {
-                container.IsDraggable = true;
+                container.SetCurrentValue(ItemContainer.IsDraggableProperty, true);
             }
         }
 
@@ -2956,7 +2956,7 @@ namespace Nodify.Avalonia
         {
             double zoom = ViewportZoom;
             var editor = (NodifyEditor)sender!;
-            ViewportSize = new Size( editor.Bounds.Width / zoom, editor.Bounds.Height / zoom);
+            SetCurrentValue(ViewportSizeProperty, new Size( editor.Bounds.Width / zoom, editor.Bounds.Height / zoom));
             OnViewportUpdated();
         }
 
