@@ -32,8 +32,8 @@ Set `Footer` to display the footer. `HeaderBrush`, `ContentBrush`, `FooterBrush`
 `ContentPadding` provide direct visual customization. Read-only `HasHeader` and `HasFooter`
 values track whether those areas contain data.
 
-For finer layout changes, set `HeaderContainerStyle`, `ContentContainerStyle`, or
-`FooterContainerStyle` to a `ControlTheme` targeting `Border`. The brush properties remain
+For finer layout changes, set `HeaderContainerTheme`, `ContentContainerTheme`, or
+`FooterContainerTheme` to a `ControlTheme` targeting `Border`. The brush properties remain
 the source for each area's fill.
 
 ## GroupingNode

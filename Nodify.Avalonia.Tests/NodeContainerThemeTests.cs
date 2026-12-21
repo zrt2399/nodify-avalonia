@@ -15,17 +15,17 @@ using Xunit;
 
 namespace Nodify.Avalonia.Tests;
 
-public sealed class NodeContainerStyleTests
+public sealed class NodeContainerThemeTests
 {
     [AvaloniaFact]
-    public void HeaderContainerStyle_OverridesPaddingAndCornerRadius()
+    public void HeaderContainerTheme_OverridesPaddingAndCornerRadius()
     {
         var expectedPadding = new Thickness(11, 12, 13, 14);
         var expectedCornerRadius = new CornerRadius(15, 16, 17, 18);
         var node = new Node
         {
             Header = "Header",
-            HeaderContainerStyle = CreateBorderTheme(
+            HeaderContainerTheme = CreateBorderTheme(
                 new Setter(Border.PaddingProperty, expectedPadding),
                 new Setter(Border.CornerRadiusProperty, expectedCornerRadius))
         };
@@ -41,14 +41,14 @@ public sealed class NodeContainerStyleTests
     }
 
     [AvaloniaFact]
-    public void FooterContainerStyle_OverridesPaddingAndCornerRadius()
+    public void FooterContainerTheme_OverridesPaddingAndCornerRadius()
     {
         var expectedPadding = new Thickness(21, 22, 23, 24);
         var expectedCornerRadius = new CornerRadius(25, 26, 27, 28);
         var node = new Node
         {
             Footer = "Footer",
-            FooterContainerStyle = CreateBorderTheme(
+            FooterContainerTheme = CreateBorderTheme(
                 new Setter(Border.PaddingProperty, expectedPadding),
                 new Setter(Border.CornerRadiusProperty, expectedCornerRadius))
         };
@@ -64,7 +64,7 @@ public sealed class NodeContainerStyleTests
     }
 
     [AvaloniaFact]
-    public void ContentContainerStyle_AppliesToWholeBody()
+    public void ContentContainerTheme_AppliesToWholeBody()
     {
         var bodyBorderThickness = new Thickness(3, 4, 5, 6);
         var bodyCornerRadius = new CornerRadius(7);
@@ -82,7 +82,7 @@ public sealed class NodeContainerStyleTests
             ContentBrush = contentBrush,
             HorizontalContentAlignment = HorizontalAlignment.Right,
             VerticalContentAlignment = VerticalAlignment.Bottom,
-            ContentContainerStyle = CreateBorderTheme(
+            ContentContainerTheme = CreateBorderTheme(
                 new Setter(Border.BorderThicknessProperty, bodyBorderThickness),
                 new Setter(Border.CornerRadiusProperty, bodyCornerRadius))
         };
@@ -130,8 +130,8 @@ public sealed class NodeContainerStyleTests
         {
             Header = "Header",
             Footer = "Footer",
-            HeaderContainerStyle = sharedTheme,
-            FooterContainerStyle = sharedTheme
+            HeaderContainerTheme = sharedTheme,
+            FooterContainerTheme = sharedTheme
         };
 
         WithRealizedNode(node, parts =>
@@ -139,7 +139,7 @@ public sealed class NodeContainerStyleTests
             Assert.Equal(sharedPadding, parts.HeaderContainer?.Padding);
             Assert.Equal(sharedPadding, parts.FooterContainer?.Padding);
 
-            node.HeaderContainerStyle = replacementTheme;
+            node.HeaderContainerTheme = replacementTheme;
             Dispatcher.UIThread.RunJobs();
 
             Assert.Equal(replacementPadding, parts.HeaderContainer?.Padding);

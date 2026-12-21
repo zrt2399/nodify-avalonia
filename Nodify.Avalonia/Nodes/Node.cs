@@ -35,17 +35,17 @@ namespace Nodify.Avalonia.Nodes
         public static readonly StyledProperty<IEnumerable> InputProperty = AvaloniaProperty.Register<Node,IEnumerable>(nameof(Input));
         public static readonly StyledProperty<IEnumerable> OutputProperty = AvaloniaProperty.Register<Node,IEnumerable>(nameof(Output));
 
-        /// <summary>Identifies the <see cref="HeaderContainerStyle"/> property.</summary>
-        public static readonly StyledProperty<ControlTheme?> HeaderContainerStyleProperty =
-            AvaloniaProperty.Register<Node, ControlTheme?>(nameof(HeaderContainerStyle));
+        /// <summary>Identifies the <see cref="HeaderContainerTheme"/> property.</summary>
+        public static readonly StyledProperty<ControlTheme?> HeaderContainerThemeProperty =
+            AvaloniaProperty.Register<Node, ControlTheme?>(nameof(HeaderContainerTheme));
 
-        /// <summary>Identifies the <see cref="ContentContainerStyle"/> property.</summary>
-        public static readonly StyledProperty<ControlTheme?> ContentContainerStyleProperty =
-            AvaloniaProperty.Register<Node, ControlTheme?>(nameof(ContentContainerStyle));
+        /// <summary>Identifies the <see cref="ContentContainerTheme"/> property.</summary>
+        public static readonly StyledProperty<ControlTheme?> ContentContainerThemeProperty =
+            AvaloniaProperty.Register<Node, ControlTheme?>(nameof(ContentContainerTheme));
 
-        /// <summary>Identifies the <see cref="FooterContainerStyle"/> property.</summary>
-        public static readonly StyledProperty<ControlTheme?> FooterContainerStyleProperty =
-            AvaloniaProperty.Register<Node, ControlTheme?>(nameof(FooterContainerStyle));
+        /// <summary>Identifies the <see cref="FooterContainerTheme"/> property.</summary>
+        public static readonly StyledProperty<ControlTheme?> FooterContainerThemeProperty =
+            AvaloniaProperty.Register<Node, ControlTheme?>(nameof(FooterContainerTheme));
 
         private bool _hasHeader;
         private bool _hasFooter;
@@ -169,10 +169,10 @@ namespace Nodify.Avalonia.Nodes
         /// background setter here is inert. Use <see cref="HeaderBrush"/> to control the header fill
         /// color instead.
         /// </remarks>
-        public ControlTheme? HeaderContainerStyle
+        public ControlTheme? HeaderContainerTheme
         {
-            get => GetValue(HeaderContainerStyleProperty);
-            set => SetValue(HeaderContainerStyleProperty, value);
+            get => GetValue(HeaderContainerThemeProperty);
+            set => SetValue(HeaderContainerThemeProperty, value);
         }
 
         /// <summary>
@@ -183,10 +183,10 @@ namespace Nodify.Avalonia.Nodes
         /// <see cref="ContentBrush"/> and <see cref="ContentPadding"/> properties remain scoped to the
         /// center content cell and do not affect the connector columns.
         /// </summary>
-        public ControlTheme? ContentContainerStyle
+        public ControlTheme? ContentContainerTheme
         {
-            get => GetValue(ContentContainerStyleProperty);
-            set => SetValue(ContentContainerStyleProperty, value);
+            get => GetValue(ContentContainerThemeProperty);
+            set => SetValue(ContentContainerThemeProperty, value);
         }
 
         /// <summary>
@@ -198,10 +198,10 @@ namespace Nodify.Avalonia.Nodes
         /// <see cref="FooterBrush"/> because the template binding has higher priority than an
         /// unconditional theme setter.
         /// </summary>
-        public ControlTheme? FooterContainerStyle
+        public ControlTheme? FooterContainerTheme
         {
-            get => GetValue(FooterContainerStyleProperty);
-            set => SetValue(FooterContainerStyleProperty, value);
+            get => GetValue(FooterContainerThemeProperty);
+            set => SetValue(FooterContainerThemeProperty, value);
         }
 
         #endregion

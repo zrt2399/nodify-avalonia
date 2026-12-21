@@ -27,8 +27,8 @@ namespace Nodify.Avalonia
         public static readonly StyledProperty<Size> ViewportSizeProperty =
             NodifyEditor.ViewportSizeProperty.AddOwner<Minimap>();
 
-        public static readonly StyledProperty<ControlTheme?> ViewportStyleProperty =
-            AvaloniaProperty.Register<Minimap, ControlTheme?>(nameof(ViewportStyle));
+        public static readonly StyledProperty<ControlTheme?> ViewportThemeProperty =
+            AvaloniaProperty.Register<Minimap, ControlTheme?>(nameof(ViewportTheme));
 
         public static readonly StyledProperty<Rect> ExtentProperty =
             NodifyCanvas.ExtentProperty.AddOwner<Minimap>();
@@ -63,11 +63,11 @@ namespace Nodify.Avalonia
             set => SetValue(ViewportSizeProperty, value);
         }
 
-        /// <summary>Gets or sets the style to use for the viewport rectangle.</summary>
-        public ControlTheme? ViewportStyle
+        /// <summary>Gets or sets the theme to use for the viewport rectangle.</summary>
+        public ControlTheme? ViewportTheme
         {
-            get => (ControlTheme?)GetValue(ViewportStyleProperty);
-            set => SetValue(ViewportStyleProperty, value);
+            get => (ControlTheme?)GetValue(ViewportThemeProperty);
+            set => SetValue(ViewportThemeProperty, value);
         }
 
         /// <summary>The area covered by the items and the viewport rectangle in graph space.</summary>

@@ -142,7 +142,7 @@ otherwise. `Minimap.AllowPanningCancellation`, `Minimap.EnableToggledPanningMode
 
 ## Customize the viewport and items
 
-`ViewportStyle` accepts a `ControlTheme` for the viewport rectangle:
+`ViewportTheme` accepts a `ControlTheme` for the viewport rectangle:
 
 ```xml
 <UserControl.Resources>
@@ -153,7 +153,7 @@ otherwise. `Minimap.AllowPanningCancellation`, `Minimap.EnableToggledPanningMode
     </ControlTheme>
 </UserControl.Resources>
 
-<nodify:Minimap ViewportStyle="{StaticResource MinimapViewportTheme}" />
+<nodify:Minimap ViewportTheme="{StaticResource MinimapViewportTheme}" />
 ```
 
 Style `MinimapItem` inside `Minimap.Styles` to change all item previews, or bind its

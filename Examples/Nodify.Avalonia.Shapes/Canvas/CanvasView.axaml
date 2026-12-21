@@ -424,7 +424,7 @@
                             <Setter Property="Height" Value="{Binding Height}" />
                         </ControlTheme>
                     </nodify:Minimap.ItemContainerTheme>
-                    <nodify:Minimap.ViewportStyle>
+                    <nodify:Minimap.ViewportTheme>
                         <ControlTheme TargetType="Rectangle">
                             <Setter Property="StrokeThickness" Value="3" />
                             <Setter Property="Fill">
@@ -433,7 +433,7 @@
                                 </Setter.Value>
                             </Setter>
                         </ControlTheme>
-                    </nodify:Minimap.ViewportStyle>
+                    </nodify:Minimap.ViewportTheme>
                 </nodify:Minimap>
             </Border>
         </shared:ResizablePanel>

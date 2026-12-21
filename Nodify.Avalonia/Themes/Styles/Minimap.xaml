@@ -4,7 +4,7 @@
 
     <avalonia:SubtractConverter x:Key="SubtractConverter" />
 
-    <ControlTheme x:Key="ViewportRectStyle"
+    <ControlTheme x:Key="ViewportRectTheme"
                   TargetType="Rectangle">
         <Setter Property="Stroke"
                 Value="{DynamicResource Minimap.ViewportStrokeBrush}" />
@@ -20,8 +20,8 @@
                 Value="10" />
         <Setter Property="Background"
                 Value="{DynamicResource Minimap.BackgroundBrush}" />
-        <Setter Property="ViewportStyle"
-                Value="{StaticResource ViewportRectStyle}" />
+        <Setter Property="ViewportTheme"
+                Value="{StaticResource ViewportRectTheme}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="avalonia:Minimap">
@@ -46,7 +46,7 @@
                                 </ItemsPresenter>
 
                                 <Canvas>
-                                    <Rectangle Theme="{TemplateBinding ViewportStyle}"
+                                    <Rectangle Theme="{TemplateBinding ViewportTheme}"
                                                Width="{Binding ViewportSize.Width, RelativeSource={RelativeSource TemplatedParent}}"
                                                Height="{Binding ViewportSize.Height, RelativeSource={RelativeSource TemplatedParent}}">
                                         <Canvas.Top>

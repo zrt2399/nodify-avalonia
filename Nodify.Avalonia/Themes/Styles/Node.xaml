@@ -52,9 +52,9 @@
                 Value="{StaticResource DefaultInputConnectorTemplate}" />
         <Setter Property="OutputConnectorTemplate"
                 Value="{StaticResource DefaultOutputConnectorTemplate}" />
-        <Setter Property="HeaderContainerStyle"
+        <Setter Property="HeaderContainerTheme"
                 Value="{StaticResource DefaultHeaderContainerTheme}" />
-        <Setter Property="FooterContainerStyle"
+        <Setter Property="FooterContainerTheme"
                 Value="{StaticResource DefaultFooterContainerTheme}" />
         <Setter Property="Template">
             <Setter.Value>
@@ -75,7 +75,7 @@
                             <Border x:Name="PART_HeaderContainer"
                                     IsVisible="{TemplateBinding HasHeader}"
                                     Background="{TemplateBinding HeaderBrush}"
-                                    Theme="{TemplateBinding HeaderContainerStyle}"
+                                    Theme="{TemplateBinding HeaderContainerTheme}"
                                     Grid.ColumnSpan="3">
                                 <ContentPresenter Content="{TemplateBinding Header}"
                                                   ContentTemplate="{TemplateBinding HeaderTemplate}"/>
@@ -83,7 +83,7 @@
 
                             <!--Body-->
                             <Border x:Name="PART_ContentContainer"
-                                    Theme="{TemplateBinding ContentContainerStyle}"
+                                    Theme="{TemplateBinding ContentContainerTheme}"
                                     Grid.Row="1">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
@@ -121,7 +121,7 @@
                             <Border x:Name="PART_FooterContainer"
                                     IsVisible="{TemplateBinding HasFooter}"
                                     Background="{TemplateBinding FooterBrush}"
-                                    Theme="{TemplateBinding FooterContainerStyle}"
+                                    Theme="{TemplateBinding FooterContainerTheme}"
                                     Grid.Row="2"
                                     Grid.ColumnSpan="3">
                                 <ContentPresenter Content="{TemplateBinding Footer}"

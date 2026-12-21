@@ -126,7 +126,7 @@ interaction states:
 
 Controls with editor-owned visuals expose dedicated theme properties. For example,
 `NodifyEditor.CuttingLineTheme`, `SelectionRectangleTheme`, `PushedAreaTheme`, and
-`ItemContainerTheme` accept `ControlTheme` values. `Minimap.ViewportStyle` themes its
+`ItemContainerTheme` accept `ControlTheme` values. `Minimap.ViewportTheme` themes its
 viewport rectangle. See [Cutting connections](cutting-connections.md) and
 [Minimap](minimap.md) for complete examples.
 
