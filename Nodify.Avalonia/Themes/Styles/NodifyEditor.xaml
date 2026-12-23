@@ -1,9 +1,9 @@
 ﻿<ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:helpers="clr-namespace:Nodify.Avalonia.Helpers"
+                    xmlns:avalonia="clr-namespace:Nodify.Avalonia"
                     xmlns:connections="clr-namespace:Nodify.Avalonia.Connections"
                     xmlns:data="clr-namespace:Avalonia.Data;assembly=Avalonia.Markup"
-                    xmlns:avalonia="clr-namespace:Nodify.Avalonia">
+                    xmlns:helpers="clr-namespace:Nodify.Avalonia.Helpers">
 
     <DataTemplate x:Key="ConnectionTemplate">
         <connections:Connection />
@@ -14,54 +14,36 @@
     </DataTemplate>
 
     <ControlTheme x:Key="NodifyEditor.SelectionRectangleTheme" TargetType="Rectangle">
-        <Setter Property="Stroke"
-                Value="{DynamicResource NodifyEditor.SelectionRectangleStrokeBrush}" />
-        <Setter Property="StrokeThickness"
-                Value="1" />
-        <Setter Property="Fill"
-                Value="{DynamicResource NodifyEditor.SelectionRectangleBackgroundBrush}" />
+        <Setter Property="Stroke" Value="{DynamicResource NodifyEditor.SelectionRectangleStrokeBrush}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Fill" Value="{DynamicResource NodifyEditor.SelectionRectangleBackgroundBrush}" />
     </ControlTheme>
 
     <ControlTheme x:Key="NodifyEditor.PushedAreaTheme" TargetType="Rectangle">
-        <Setter Property="Stroke"
-                Value="{DynamicResource NodifyEditor.PushedAreaStrokeBrush}" />
-        <Setter Property="StrokeThickness"
-                Value="1" />
-        <Setter Property="Fill"
-                Value="{DynamicResource NodifyEditor.PushedAreaBackgroundBrush}" />
+        <Setter Property="Stroke" Value="{DynamicResource NodifyEditor.PushedAreaStrokeBrush}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Fill" Value="{DynamicResource NodifyEditor.PushedAreaBackgroundBrush}" />
     </ControlTheme>
 
     <ControlTheme x:Key="NodifyEditor.CuttingLineTheme" TargetType="connections:CuttingLine">
-        <Setter Property="Stroke"
-                Value="{DynamicResource NodifyEditor.CuttingLineStrokeBrush}" />
-        <Setter Property="StrokeThickness"
-                Value="3" />
-        <Setter Property="StrokeDashArray"
-                Value="2,1" />
-        <Setter Property="Fill"
-                Value="{DynamicResource NodifyEditor.CuttingLineBackgroundBrush}" />
+        <Setter Property="Stroke" Value="{DynamicResource NodifyEditor.CuttingLineStrokeBrush}" />
+        <Setter Property="StrokeThickness" Value="3" />
+        <Setter Property="StrokeDashArray" Value="2,1" />
+        <Setter Property="Fill" Value="{DynamicResource NodifyEditor.CuttingLineBackgroundBrush}" />
     </ControlTheme>
 
     <ControlTheme x:Key="{x:Type avalonia:NodifyEditor}" TargetType="avalonia:NodifyEditor">
-        <Setter Property="ClipToBounds"
-                Value="True" />
-        <Setter Property="Background"
-                Value="{DynamicResource NodifyEditor.BackgroundBrush}" />
-        <Setter Property="Foreground"
-                Value="{DynamicResource NodifyEditor.ForegroundBrush}" />
-        <Setter Property="IsTabStop"
-                Value="False" />
-        <Setter Property="EnableRealtimeSelection"
-                Value="True" />
-        <Setter Property="DisplayConnectionsOnTop"
-                Value="False" />
-        <Setter Property="ConnectionTemplate"
-                Value="{StaticResource ConnectionTemplate}" />
-        <Setter Property="PendingConnectionTemplate"
-                Value="{StaticResource PendingConnectionTemplate}" />
-        <Setter Property="SelectionRectangleTheme" Value="{DynamicResource NodifyEditor.SelectionRectangleTheme}"/>
-        <Setter Property="PushedAreaTheme" Value="{DynamicResource NodifyEditor.PushedAreaTheme}"/>
-        <Setter Property="CuttingLineTheme" Value="{DynamicResource NodifyEditor.CuttingLineTheme}"/>
+        <Setter Property="ClipToBounds" Value="True" />
+        <Setter Property="Background" Value="{DynamicResource NodifyEditor.BackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource NodifyEditor.ForegroundBrush}" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="EnableRealtimeSelection" Value="True" />
+        <Setter Property="DisplayConnectionsOnTop" Value="False" />
+        <Setter Property="ConnectionTemplate" Value="{StaticResource ConnectionTemplate}" />
+        <Setter Property="PendingConnectionTemplate" Value="{StaticResource PendingConnectionTemplate}" />
+        <Setter Property="SelectionRectangleTheme" Value="{DynamicResource NodifyEditor.SelectionRectangleTheme}" />
+        <Setter Property="PushedAreaTheme" Value="{DynamicResource NodifyEditor.PushedAreaTheme}" />
+        <Setter Property="CuttingLineTheme" Value="{DynamicResource NodifyEditor.CuttingLineTheme}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type avalonia:NodifyEditor}">
@@ -69,34 +51,34 @@
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}">
                         <Canvas RenderTransform="{TemplateBinding ViewportTransform}" RenderTransformOrigin="0,0">
-                            <ItemsPresenter >
+                            <ItemsPresenter>
                                 <ItemsPresenter.ItemsPanel>
                                     <ItemsPanelTemplate>
-                                        <avalonia:NodifyCanvas Extent="{Binding RelativeSource={RelativeSource FindAncestor, AncestorType=avalonia:NodifyEditor}, Path=ItemsExtent,Mode=TwoWay}"/>
+                                        <avalonia:NodifyCanvas Extent="{Binding RelativeSource={RelativeSource FindAncestor, AncestorType=avalonia:NodifyEditor}, Path=ItemsExtent, Mode=TwoWay}" />
                                     </ItemsPanelTemplate>
                                 </ItemsPresenter.ItemsPanel>
                             </ItemsPresenter>
                             <connections:ConnectionsMultiSelector x:Name="PART_ConnectionsHost"
-                                          ItemsSource="{TemplateBinding Connections}"
-                                          SelectedItem="{Binding SelectedConnection, RelativeSource={RelativeSource TemplatedParent}}"
-                                          SelectedItems="{TemplateBinding SelectedConnections}"
-                                          CanSelectMultipleItems="{TemplateBinding CanSelectMultipleConnections}"
-                                          ItemTemplate="{TemplateBinding ConnectionTemplate}"
-                                          ClipToBounds="False" IsTabStop="False">
+                                                                  CanSelectMultipleItems="{TemplateBinding CanSelectMultipleConnections}"
+                                                                  ClipToBounds="False"
+                                                                  IsTabStop="False"
+                                                                  ItemTemplate="{TemplateBinding ConnectionTemplate}"
+                                                                  ItemsSource="{TemplateBinding Connections}"
+                                                                  SelectedItem="{Binding SelectedConnection, RelativeSource={RelativeSource TemplatedParent}}"
+                                                                  SelectedItems="{TemplateBinding SelectedConnections}">
                                 <connections:ConnectionsMultiSelector.ItemsPanel>
                                     <ItemsPanelTemplate>
-                                        <Canvas/>
+                                        <Canvas />
                                     </ItemsPanelTemplate>
                                 </connections:ConnectionsMultiSelector.ItemsPanel>
                             </connections:ConnectionsMultiSelector>
-                            <ContentPresenter Content="{TemplateBinding PendingConnection}" 
-                                              ContentTemplate="{TemplateBinding PendingConnectionTemplate}"/>
+                            <ContentPresenter Content="{TemplateBinding PendingConnection}" ContentTemplate="{TemplateBinding PendingConnectionTemplate}" />
 
-                            <Rectangle Theme="{TemplateBinding SelectionRectangleTheme}"
+                            <Rectangle Canvas.Left="{Binding SelectedArea.X, RelativeSource={RelativeSource TemplatedParent}}"
                                        Canvas.Top="{Binding SelectedArea.Y, RelativeSource={RelativeSource TemplatedParent}}"
-                                       Canvas.Left="{Binding SelectedArea.X, RelativeSource={RelativeSource TemplatedParent}}"
                                        IsVisible="{TemplateBinding IsSelecting}"
-                                       RenderTransformOrigin="0,0">
+                                       RenderTransformOrigin="0,0"
+                                       Theme="{TemplateBinding SelectionRectangleTheme}">
                                 <Rectangle.RenderTransform>
                                     <MultiBinding Converter="{x:Static helpers:NodifyConverters.UnscaleTransformConverter}">
                                         <data:Binding Path="ViewportTransform.Children[0].ScaleX" RelativeSource="{RelativeSource TemplatedParent}" />
@@ -111,17 +93,17 @@
                                 </Rectangle.Width>
                                 <Rectangle.Height>
                                     <MultiBinding Converter="{x:Static helpers:NodifyConverters.UnscaleDoubleConverter}">
-                                        <Binding Path="SelectedArea.Height" RelativeSource="{RelativeSource TemplatedParent}"/>
+                                        <Binding Path="SelectedArea.Height" RelativeSource="{RelativeSource TemplatedParent}" />
                                         <Binding Path="ViewportZoom" RelativeSource="{RelativeSource TemplatedParent}" />
                                     </MultiBinding>
                                 </Rectangle.Height>
                             </Rectangle>
 
-                            <Rectangle Theme="{TemplateBinding PushedAreaTheme}"
+                            <Rectangle Canvas.Left="{Binding PushedArea.X, RelativeSource={RelativeSource TemplatedParent}}"
                                        Canvas.Top="{Binding PushedArea.Y, RelativeSource={RelativeSource TemplatedParent}}"
-                                       Canvas.Left="{Binding PushedArea.X, RelativeSource={RelativeSource TemplatedParent}}"
                                        IsVisible="{TemplateBinding IsPushingItems}"
-                                       RenderTransformOrigin="0,0">
+                                       RenderTransformOrigin="0,0"
+                                       Theme="{TemplateBinding PushedAreaTheme}">
                                 <Rectangle.RenderTransform>
                                     <MultiBinding Converter="{x:Static helpers:NodifyConverters.UnscaleTransformConverter}">
                                         <data:Binding Path="ViewportTransform.Children[0].ScaleX" RelativeSource="{RelativeSource TemplatedParent}" />
@@ -136,18 +118,17 @@
                                 </Rectangle.Width>
                                 <Rectangle.Height>
                                     <MultiBinding Converter="{x:Static helpers:NodifyConverters.UnscaleDoubleConverter}">
-                                        <Binding Path="PushedArea.Height" RelativeSource="{RelativeSource TemplatedParent}"/>
+                                        <Binding Path="PushedArea.Height" RelativeSource="{RelativeSource TemplatedParent}" />
                                         <Binding Path="ViewportZoom" RelativeSource="{RelativeSource TemplatedParent}" />
                                     </MultiBinding>
                                 </Rectangle.Height>
                             </Rectangle>
 
-                            <connections:CuttingLine
-                                Canvas.Top="{Binding CuttingLineStart.Y, RelativeSource={RelativeSource TemplatedParent}}"
-                                Canvas.Left="{Binding CuttingLineStart.X, RelativeSource={RelativeSource TemplatedParent}}"
-                                IsVisible="{TemplateBinding IsCutting}"
-                                Theme="{TemplateBinding CuttingLineTheme}"
-                                RenderTransformOrigin="0,0">
+                            <connections:CuttingLine Canvas.Left="{Binding CuttingLineStart.X, RelativeSource={RelativeSource TemplatedParent}}"
+                                                     Canvas.Top="{Binding CuttingLineStart.Y, RelativeSource={RelativeSource TemplatedParent}}"
+                                                     IsVisible="{TemplateBinding IsCutting}"
+                                                     RenderTransformOrigin="0,0"
+                                                     Theme="{TemplateBinding CuttingLineTheme}">
                                 <!--
                                     StartPoint is left at its default (0,0): Canvas.Top/Left above anchor this
                                     element at the real CuttingLineStart, matching the SelectionRectangle/PushedArea
@@ -173,16 +154,18 @@
                                 </connections:CuttingLine.RenderTransform>
                             </connections:CuttingLine>
 
-                            <avalonia:DecoratorsControl x:Name="PART_DecoratorsHost" ItemsSource="{TemplateBinding Decorators}"
-                                                     ItemTemplate="{TemplateBinding DecoratorTemplate}"
-                                                     IsTabStop="False" ClipToBounds="False" 
-                                                     ItemContainerTheme="{TemplateBinding DecoratorContainerTheme}">
+                            <avalonia:DecoratorsControl x:Name="PART_DecoratorsHost"
+                                                        ClipToBounds="False"
+                                                        IsTabStop="False"
+                                                        ItemContainerTheme="{TemplateBinding DecoratorContainerTheme}"
+                                                        ItemTemplate="{TemplateBinding DecoratorTemplate}"
+                                                        ItemsSource="{TemplateBinding Decorators}">
                                 <avalonia:DecoratorsControl.Template>
                                     <ControlTemplate TargetType="avalonia:DecoratorsControl">
                                         <ItemsPresenter>
                                             <ItemsPresenter.ItemsPanel>
                                                 <ItemsPanelTemplate>
-                                                    <avalonia:NodifyCanvas Extent="{Binding DecoratorsExtent, Mode=OneWayToSource, RelativeSource={RelativeSource AncestorType=avalonia:NodifyEditor}}"/>
+                                                    <avalonia:NodifyCanvas Extent="{Binding DecoratorsExtent, Mode=OneWayToSource, RelativeSource={RelativeSource AncestorType=avalonia:NodifyEditor}}" />
                                                 </ItemsPanelTemplate>
                                             </ItemsPresenter.ItemsPanel>
                                         </ItemsPresenter>
@@ -190,26 +173,22 @@
                                 </avalonia:DecoratorsControl.Template>
                             </avalonia:DecoratorsControl>
                         </Canvas>
-                           
+
                     </Border>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
         <Style Selector="^ /template/ ItemsControl#PART_ConnectionsHost">
-            <Setter Property="ZIndex"
-                    Value="-1" />
+            <Setter Property="ZIndex" Value="-1" />
         </Style>
         <Style Selector="^:connections-on-top /template/ ItemsControl#PART_ConnectionsHost">
-            <Setter Property="ZIndex"
-                    Value="0" />
+            <Setter Property="ZIndex" Value="0" />
         </Style>
         <Style Selector="^[IsPushingItems=True][PushedAreaOrientation=Horizontal]">
-            <Setter Property="Cursor"
-                    Value="SizeWestEast" />
+            <Setter Property="Cursor" Value="SizeWestEast" />
         </Style>
         <Style Selector="^[IsPushingItems=True][PushedAreaOrientation=Vertical]">
-            <Setter Property="Cursor"
-                    Value="SizeNorthSouth" />
+            <Setter Property="Cursor" Value="SizeNorthSouth" />
         </Style>
     </ControlTheme>
 

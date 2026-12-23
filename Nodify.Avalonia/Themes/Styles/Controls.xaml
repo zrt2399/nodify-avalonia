@@ -2,7 +2,7 @@
     <Styles.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <!--NODES-->
+                <!--  NODES  -->
                 <ResourceInclude Source="Node.xaml" />
                 <ResourceInclude Source="KnotNode.xaml" />
                 <ResourceInclude Source="GroupingNode.xaml" />
@@ -14,7 +14,7 @@
                 <ResourceInclude Source="PendingConnection.xaml" />
                 <ResourceInclude Source="HotKeyControl.xaml" />
 
-                <!--CORE-->
+                <!--  CORE  -->
                 <ResourceInclude Source="ItemContainer.xaml" />
                 <ResourceInclude Source="DecoratorContainer.xaml" />
                 <ResourceInclude Source="NodifyEditor.xaml" />

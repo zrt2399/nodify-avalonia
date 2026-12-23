@@ -13,18 +13,18 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="connections:HotKeyControl">
-                    <Border Background="{TemplateBinding Background}"
+                    <Border Width="{TemplateBinding Width}"
+                            Height="{TemplateBinding Height}"
+                            Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="3"
-                            Width="{TemplateBinding Width}"
-                            Height="{TemplateBinding Height}">
-                        <TextBlock Text="{TemplateBinding Number}"
-                                   Foreground="{TemplateBinding Foreground}"
-                                   HorizontalAlignment="Center"
+                            CornerRadius="3">
+                        <TextBlock HorizontalAlignment="Center"
                                    VerticalAlignment="Center"
                                    FontSize="11"
-                                   FontWeight="Bold" />
+                                   FontWeight="Bold"
+                                   Foreground="{TemplateBinding Foreground}"
+                                   Text="{TemplateBinding Number}" />
                     </Border>
                 </ControlTemplate>
             </Setter.Value>

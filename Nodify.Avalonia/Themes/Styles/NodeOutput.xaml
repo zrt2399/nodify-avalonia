@@ -1,72 +1,58 @@
 ﻿<ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:nodes="clr-namespace:Nodify.Avalonia.Nodes"
-                    xmlns:connections="clr-namespace:Nodify.Avalonia.Connections">
-    <ControlTemplate x:Key="ConnectorThumbTemplate"
-                     TargetType="{x:Type TemplatedControl}">
+                    xmlns:connections="clr-namespace:Nodify.Avalonia.Connections"
+                    xmlns:nodes="clr-namespace:Nodify.Avalonia.Nodes">
+    <ControlTemplate x:Key="ConnectorThumbTemplate" TargetType="{x:Type TemplatedControl}">
         <Ellipse Width="14"
                  Height="14"
-                 Stroke="{TemplateBinding BorderBrush}"
                  Fill="{TemplateBinding Background}"
+                 Stroke="{TemplateBinding BorderBrush}"
                  StrokeThickness="2" />
     </ControlTemplate>
-	<LinearGradientBrush x:Key="FadeOpacityMask"
-                         StartPoint="0%,0%" EndPoint="100%,0%">
-        <GradientStop Color="#22FFFFFF"
-                      Offset="0" />
-        <GradientStop Color="#88FFFFFF"
-                      Offset="0.3" />
-        <GradientStop Color="#88FFFFFF"
-                      Offset="0.7" />
-        <GradientStop Color="#22FFFFFF"
-                      Offset="1" />
+    <LinearGradientBrush x:Key="FadeOpacityMask" StartPoint="0%,0%" EndPoint="100%,0%">
+        <GradientStop Offset="0" Color="#22FFFFFF" />
+        <GradientStop Offset="0.3" Color="#88FFFFFF" />
+        <GradientStop Offset="0.7" Color="#88FFFFFF" />
+        <GradientStop Offset="1" Color="#22FFFFFF" />
     </LinearGradientBrush>
 
-    <LinearGradientBrush x:Key="FadeOpacityMaskVertical"
-                         StartPoint="0%,0%" EndPoint="0%,100%">
-        <GradientStop Color="#22FFFFFF"
-                      Offset="0" />
-        <GradientStop Color="#88FFFFFF"
-                      Offset="0.3" />
-        <GradientStop Color="#88FFFFFF"
-                      Offset="0.7" />
-        <GradientStop Color="#22FFFFFF"
-                      Offset="1" />
+    <LinearGradientBrush x:Key="FadeOpacityMaskVertical" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Offset="0" Color="#22FFFFFF" />
+        <GradientStop Offset="0.3" Color="#88FFFFFF" />
+        <GradientStop Offset="0.7" Color="#88FFFFFF" />
+        <GradientStop Offset="1" Color="#22FFFFFF" />
     </LinearGradientBrush>
 
     <ControlTheme x:Key="{x:Type nodes:NodeOutput}" TargetType="nodes:NodeOutput">
-        <Setter Property="Background"
-                Value="{DynamicResource NodeOutput.BackgroundBrush}" />
-        <Setter Property="Foreground"
-                Value="{DynamicResource NodeOutput.ForegroundBrush}" />
-        <Setter Property="BorderBrush"
-                Value="{DynamicResource NodeOutput.BorderBrush}" />
-        <Setter Property="Padding"
-                Value="4 2" />
-        <Setter Property="HorizontalAlignment"
-                Value="Right" />
-        <Setter Property="ConnectorTemplate"
-                Value="{StaticResource ConnectorThumbTemplate}" />
+        <Setter Property="Background" Value="{DynamicResource NodeOutput.BackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource NodeOutput.ForegroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource NodeOutput.BorderBrush}" />
+        <Setter Property="Padding" Value="4 2" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="ConnectorTemplate" Value="{StaticResource ConnectorThumbTemplate}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type nodes:NodeOutput}">
                     <Grid Background="{TemplateBinding Background}">
-                        <Border IsVisible="False" CornerRadius="3 0 0 3"
-                                x:Name="Highlight"
-                                OpacityMask="{StaticResource FadeOpacityMask}"
-                                Background="{TemplateBinding BorderBrush}" />
+                        <Border x:Name="Highlight"
+                                Background="{TemplateBinding BorderBrush}"
+                                CornerRadius="3 0 0 3"
+                                IsVisible="False"
+                                OpacityMask="{StaticResource FadeOpacityMask}" />
 
-			                        <StackPanel Orientation="{TemplateBinding Orientation}"
+                        <StackPanel Margin="{TemplateBinding Padding}"
                                     HorizontalAlignment="Right"
-                                    Margin="{TemplateBinding Padding}">
-                            <ContentPresenter Content="{TemplateBinding Header}" VerticalAlignment="Center"
-                                              ContentTemplate="{TemplateBinding HeaderTemplate}"/>
+                                    Orientation="{TemplateBinding Orientation}">
+                            <ContentPresenter VerticalAlignment="Center"
+                                              Content="{TemplateBinding Header}"
+                                              ContentTemplate="{TemplateBinding HeaderTemplate}" />
                             <TemplatedControl x:Name="PART_Connector"
-                                              Focusable="False" HorizontalAlignment="Center"
-                                              Margin="5 0 0 0"
+                                              Margin="5,0,0,0"
+                                              HorizontalAlignment="Center"
                                               VerticalAlignment="Center"
                                               Background="Transparent"
                                               BorderBrush="{TemplateBinding BorderBrush}"
+                                              Focusable="False"
                                               Template="{TemplateBinding ConnectorTemplate}" />
                         </StackPanel>
                     </Grid>
@@ -74,20 +60,16 @@
             </Setter.Value>
         </Setter>
         <Style Selector="^[IsConnected=true] /template/ TemplatedControl#PART_Connector">
-            <Setter Property="Background"
-                    Value="{TemplateBinding BorderBrush}" />
+            <Setter Property="Background" Value="{TemplateBinding BorderBrush}" />
         </Style>
         <Style Selector="^[(connections|PendingConnection.IsOverElement)=true] /template/ TemplatedControl#PART_Connector">
-            <Setter Property="Background"
-                    Value="{TemplateBinding BorderBrush}" />
+            <Setter Property="Background" Value="{TemplateBinding BorderBrush}" />
         </Style>
         <Style Selector="^[IsPointerOver=true] /template/ Border#Highlight">
-            <Setter Property="IsVisible"
-                    Value="true" />
+            <Setter Property="IsVisible" Value="true" />
         </Style>
         <Style Selector="^[(connections|PendingConnection.IsOverElement)=true] /template/ Border#Highlight">
-            <Setter Property="IsVisible"
-                    Value="true" />
+            <Setter Property="IsVisible" Value="true" />
         </Style>
         <Style Selector="^[Orientation=Vertical] /template/ TemplatedControl#PART_Connector">
             <Setter Property="Margin" Value="0 5 0 0" />
@@ -96,8 +78,7 @@
             <Setter Property="Padding" Value="2 4" />
         </Style>
         <Style Selector="^[Orientation=Vertical] /template/ Border#Highlight">
-            <Setter Property="OpacityMask"
-                    Value="{StaticResource FadeOpacityMaskVertical}" />
+            <Setter Property="OpacityMask" Value="{StaticResource FadeOpacityMaskVertical}" />
         </Style>
     </ControlTheme>
 </ResourceDictionary>

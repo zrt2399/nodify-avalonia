@@ -4,61 +4,47 @@
 
     <ControlTheme x:Key="{x:Type connections:BaseConnection}" TargetType="connections:BaseConnection">
         <Style Selector="^[(connections|CuttingLine.IsOverElement)=true]">
-            <Setter Property="Opacity"
-                    Value="0.4" />
+            <Setter Property="Opacity" Value="0.4" />
         </Style>
         <Style Selector="^[(connections|BaseConnection.IsSelectable)=true]">
-            <Setter Property="Cursor"
-                    Value="Hand" />
+            <Setter Property="Cursor" Value="Hand" />
         </Style>
     </ControlTheme>
 
-    <ControlTheme x:Key="{x:Type connections:Connection}" TargetType="connections:Connection"
-                  BasedOn="{StaticResource {x:Type connections:BaseConnection}}">
-        <Setter Property="StrokeThickness"
-                Value="3" />
-        <Setter Property="Stroke"
-                Value="{DynamicResource Connection.StrokeBrush}" />
-        <Setter Property="Fill"
-                Value="{DynamicResource Connection.StrokeBrush}" />
-        <Setter Property="Spacing"
-                Value="20" />
+    <ControlTheme x:Key="{x:Type connections:Connection}"
+                  BasedOn="{StaticResource {x:Type connections:BaseConnection}}"
+                  TargetType="connections:Connection">
+        <Setter Property="StrokeThickness" Value="3" />
+        <Setter Property="Stroke" Value="{DynamicResource Connection.StrokeBrush}" />
+        <Setter Property="Fill" Value="{DynamicResource Connection.StrokeBrush}" />
+        <Setter Property="Spacing" Value="20" />
     </ControlTheme>
 
-    <ControlTheme x:Key="{x:Type connections:LineConnection}" TargetType="connections:LineConnection"
-                  BasedOn="{StaticResource {x:Type connections:BaseConnection}}">
-        <Setter Property="StrokeThickness"
-                Value="3" />
-        <Setter Property="Spacing"
-                Value="30" />
-        <Setter Property="Stroke"
-                Value="{DynamicResource LineConnection.StrokeBrush}" />
-        <Setter Property="Fill"
-                Value="{DynamicResource LineConnection.StrokeBrush}" />
+    <ControlTheme x:Key="{x:Type connections:LineConnection}"
+                  BasedOn="{StaticResource {x:Type connections:BaseConnection}}"
+                  TargetType="connections:LineConnection">
+        <Setter Property="StrokeThickness" Value="3" />
+        <Setter Property="Spacing" Value="30" />
+        <Setter Property="Stroke" Value="{DynamicResource LineConnection.StrokeBrush}" />
+        <Setter Property="Fill" Value="{DynamicResource LineConnection.StrokeBrush}" />
     </ControlTheme>
 
-    <ControlTheme x:Key="{x:Type connections:CircuitConnection}" TargetType="connections:CircuitConnection"
-                  BasedOn="{StaticResource {x:Type connections:BaseConnection}}">
-        <Setter Property="StrokeThickness"
-                Value="3" />
-        <Setter Property="Spacing"
-                Value="30" />
-        <Setter Property="Stroke"
-                Value="{DynamicResource CircuitConnection.StrokeBrush}" />
-        <Setter Property="Fill"
-                Value="{DynamicResource CircuitConnection.StrokeBrush}" />
+    <ControlTheme x:Key="{x:Type connections:CircuitConnection}"
+                  BasedOn="{StaticResource {x:Type connections:BaseConnection}}"
+                  TargetType="connections:CircuitConnection">
+        <Setter Property="StrokeThickness" Value="3" />
+        <Setter Property="Spacing" Value="30" />
+        <Setter Property="Stroke" Value="{DynamicResource CircuitConnection.StrokeBrush}" />
+        <Setter Property="Fill" Value="{DynamicResource CircuitConnection.StrokeBrush}" />
     </ControlTheme>
 
-    <ControlTheme x:Key="{x:Type connections:StepConnection}" TargetType="connections:StepConnection"
-                  BasedOn="{StaticResource {x:Type connections:BaseConnection}}">
-        <Setter Property="StrokeThickness"
-                Value="3" />
-        <Setter Property="Spacing"
-                Value="30" />
-        <Setter Property="Stroke"
-                Value="{DynamicResource StepConnection.StrokeBrush}" />
-        <Setter Property="Fill"
-                Value="{DynamicResource StepConnection.StrokeBrush}" />
+    <ControlTheme x:Key="{x:Type connections:StepConnection}"
+                  BasedOn="{StaticResource {x:Type connections:BaseConnection}}"
+                  TargetType="connections:StepConnection">
+        <Setter Property="StrokeThickness" Value="3" />
+        <Setter Property="Spacing" Value="30" />
+        <Setter Property="Stroke" Value="{DynamicResource StepConnection.StrokeBrush}" />
+        <Setter Property="Fill" Value="{DynamicResource StepConnection.StrokeBrush}" />
     </ControlTheme>
 
 </ResourceDictionary>

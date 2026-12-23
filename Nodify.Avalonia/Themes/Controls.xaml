@@ -1,17 +1,17 @@
 ﻿<Styles xmlns="https://github.com/avaloniaui"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:local="clr-namespace:Nodify" 
-                    xmlns:avalonia="clr-namespace:Nodify.Avalonia" 
-                    xmlns:nodes="clr-namespace:Nodify.Avalonia.Nodes"
-                    xmlns:helpers="clr-namespace:Nodify.Avalonia.Helpers"
-                    xmlns:connections="clr-namespace:Nodify.Avalonia.Connections">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:avalonia="clr-namespace:Nodify.Avalonia"
+        xmlns:connections="clr-namespace:Nodify.Avalonia.Connections"
+        xmlns:helpers="clr-namespace:Nodify.Avalonia.Helpers"
+        xmlns:local="clr-namespace:Nodify"
+        xmlns:nodes="clr-namespace:Nodify.Avalonia.Nodes">
 
     <Styles.Resources>
         <ResourceDictionary>
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Default">
                     <ResourceDictionary.MergedDictionaries>
-                        <MergeResourceInclude Source="Nodify.xaml"/>
+                        <MergeResourceInclude Source="Nodify.xaml" />
                     </ResourceDictionary.MergedDictionaries>
                 </ResourceDictionary>
                 <!--"Default" is kept (duplicated) alongside the named variant below:
@@ -22,25 +22,25 @@
                     though DynamicResource lookups against the real ActualThemeVariant work fine.-->
                 <ResourceDictionary x:Key="{x:Static avalonia:NodifyThemeVariants.Nodify}">
                     <ResourceDictionary.MergedDictionaries>
-                        <MergeResourceInclude Source="Nodify.xaml"/>
+                        <MergeResourceInclude Source="Nodify.xaml" />
                     </ResourceDictionary.MergedDictionaries>
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
                     <ResourceDictionary.MergedDictionaries>
-                        <MergeResourceInclude Source="Dark.xaml"/>
+                        <MergeResourceInclude Source="Dark.xaml" />
                     </ResourceDictionary.MergedDictionaries>
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Light">
                     <ResourceDictionary.MergedDictionaries>
-                        <MergeResourceInclude Source="Light.xaml"/>
+                        <MergeResourceInclude Source="Light.xaml" />
                     </ResourceDictionary.MergedDictionaries>
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>
     </Styles.Resources>
 
-    <!--NODIFY EDITOR-->
-    <StyleInclude Source="Styles/Controls.xaml"/>
+    <!--  NODIFY EDITOR  -->
+    <StyleInclude Source="Styles/Controls.xaml" />
     <!--<Style Selector="Rectangle.SelectionRectangle">
         <Setter Property="Stroke"
                 Value="DodgerBlue" />
@@ -59,11 +59,13 @@
                 Value="{DynamicResource NodifyEditor.BackgroundBrush}" />
         <Setter Property="Foreground"
                 Value="{DynamicResource NodifyEditor.ForegroundBrush}" />
-        --><!--<Setter Property="SelectionRectangleStyle"
-                Value="{DynamicResource NodifyEditor.SelectionRectangleStyle}" todo/>--><!--
+    -->
+    <!--<Setter Property="SelectionRectangleStyle"
+                Value="{DynamicResource NodifyEditor.SelectionRectangleStyle}" todo/>-->
+    <!--
     </Style>-->
 
-    <!--ITEM CONTAINER-->
+    <!--  ITEM CONTAINER  -->
 
     <!--<Style Selector="avalonia|ItemContainer">
         <Setter Property="HighlightBrush"
@@ -73,15 +75,15 @@
         <Setter Property="SelectedBrush"
                 Value="{DynamicResource ItemContainer.SelectedBrush}" />
     </Style>-->
-    
-    <!--DECORATOR CONTAINER-->
+
+    <!--  DECORATOR CONTAINER  -->
 
     <!--<Style Selector="avalonia|DecoratorContainer">
         <Setter Property="RenderTransform"
                 Value="{Binding ViewportTransform, RelativeSource={RelativeSource AncestorType=avalonia:NodifyEditor}, Converter={x:Static helpers:NodifyConverters.UnscaleTransformConverter}}" />
     </Style>-->
 
-    <!--NODE-->
+    <!--  NODE  -->
 
     <!--<Style Selector="nodes|Node">
         <Setter Property="Background"
@@ -112,7 +114,9 @@
                 Value="{DynamicResource Node.HeaderForegroundBrush}" />
     </Style>
 
-    --><!--STATE NODE--><!--
+    -->
+    <!--  STATE NODE  -->
+    <!--
 
     <Style Selector="nodes|StateNode">
         <Setter Property="Background"
@@ -125,7 +129,9 @@
                 Value="{DynamicResource StateNode.HighlightBrush}" />
     </Style>
 
-    --><!--GROUPING NODE--><!--
+    -->
+    <!--  GROUPING NODE  -->
+    <!--
 
     <Style Selector="nodes|GroupingNode">
         <Setter Property="Background"
@@ -138,7 +144,9 @@
                 Value="{DynamicResource GroupingNode.BorderBrush}" />
     </Style>
 
-    --><!--KNOT NODE--><!--
+    -->
+    <!--  KNOT NODE  -->
+    <!--
 
     <Style Selector="nodes|KnotNode">
         <Setter Property="Background"
@@ -149,7 +157,9 @@
                 Value="{DynamicResource KnotNode.BorderBrush}" />
     </Style>
 
-    --><!--CONNECTOR--><!--
+    -->
+    <!--  CONNECTOR  -->
+    <!--
 
     <Style Selector="connections|Connector">
         <Setter Property="Background"
@@ -160,7 +170,9 @@
                 Value="{DynamicResource Connector.BorderBrush}" />
     </Style>
 
-    --><!--NODE INPUT--><!--
+    -->
+    <!--  NODE INPUT  -->
+    <!--
 
     <Style Selector="local|NodeInput">
         <Setter Property="Background"
@@ -171,7 +183,9 @@
                 Value="{DynamicResource NodeInput.BorderBrush}" />
     </Style>
 
-    --><!--NODE OUTPUT--><!--
+    -->
+    <!--  NODE OUTPUT  -->
+    <!--
 
     <Style Selector="nodes|NodeOutput">
         <Setter Property="Background"
@@ -182,7 +196,9 @@
                 Value="{DynamicResource NodeOutput.BorderBrush}" />
     </Style>
 
-    --><!--CONNECTION--><!--
+    -->
+    <!--  CONNECTION  -->
+    <!--
 
     <Style Selector="connections|Connection">
         <Setter Property="Stroke"
@@ -191,7 +207,9 @@
                 Value="{DynamicResource Connection.StrokeBrush}" />
     </Style>
 
-    --><!--LINE CONNECTION--><!--
+    -->
+    <!--  LINE CONNECTION  -->
+    <!--
 
     <Style Selector="connections|LineConnection">
         <Setter Property="Stroke"
@@ -200,7 +218,9 @@
                 Value="{DynamicResource LineConnection.StrokeBrush}" />
     </Style>
 
-    --><!--CIRCUIT CONNECTION--><!--
+    -->
+    <!--  CIRCUIT CONNECTION  -->
+    <!--
 
     <Style Selector="connections|CircuitConnection">
         <Setter Property="Stroke"
@@ -209,7 +229,9 @@
                 Value="{DynamicResource CircuitConnection.StrokeBrush}" />
     </Style>
 
-    --><!--PENDING CONNECTION--><!--
+    -->
+    <!--  PENDING CONNECTION  -->
+    <!--
 
     <Style Selector="connections|PendingConnection">
         <Setter Property="Stroke"

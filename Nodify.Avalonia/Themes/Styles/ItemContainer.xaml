@@ -1,14 +1,14 @@
-﻿<ResourceDictionary  xmlns:media="clr-namespace:Avalonia.Media;assembly=Avalonia.Base" xmlns="https://github.com/avaloniaui"
+﻿<ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:local="clr-namespace:Nodify" 
-                    xmlns:avalonia="clr-namespace:Nodify.Avalonia">
+                    xmlns:avalonia="clr-namespace:Nodify.Avalonia"
+                    xmlns:local="clr-namespace:Nodify"
+                    xmlns:media="clr-namespace:Avalonia.Media;assembly=Avalonia.Base">
 
-    <media:SolidColorBrush x:Key="ItemContainer.HighlightColor"
-                     Color="DodgerBlue" />
+    <media:SolidColorBrush x:Key="ItemContainer.HighlightColor" Color="DodgerBlue" />
     <DrawingBrush x:Key="ItemContainer.HighlightBrush"
-                      TileMode="Tile"
-                      DestinationRect="0,0,24,24">
-        <DrawingBrush.Drawing >
+                  DestinationRect="0,0,24,24"
+                  TileMode="Tile">
+        <DrawingBrush.Drawing>
             <GeometryDrawing Brush="{StaticResource ItemContainer.HighlightColor}">
                 <GeometryDrawing.Geometry>
                     <GeometryGroup>
@@ -21,74 +21,60 @@
     </DrawingBrush>
 
     <ControlTheme x:Key="{x:Type avalonia:ItemContainer}" TargetType="avalonia:ItemContainer">
-        <!-- The editor clips its viewport, but node containers must not inherit that clip: the
-             keyboard focus rectangle is intentionally arranged two DIPs outside the node. -->
-        <Setter Property="ClipToBounds"
-                Value="False" />
-        <Setter Property="BorderThickness"
-                Value="1" />
-        <Setter Property="SelectedBorderThickness"
-                Value="2" />
-        <Setter Property="HighlightBrush"
-                Value="{DynamicResource ItemContainer.HighlightBrush}" />
-        <Setter Property="BorderBrush"
-                Value="{DynamicResource ItemContainer.BorderBrush}" />
-        <Setter Property="SelectedBrush"
-                Value="{DynamicResource ItemContainer.SelectedBrush}" />
-        <Setter Property="KeyboardNavigation.IsTabStop"
-                Value="False" />
+        <!--
+            The editor clips its viewport, but node containers must not inherit that clip: the
+            keyboard focus rectangle is intentionally arranged two DIPs outside the node.
+        -->
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="SelectedBorderThickness" Value="2" />
+        <Setter Property="HighlightBrush" Value="{DynamicResource ItemContainer.HighlightBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ItemContainer.BorderBrush}" />
+        <Setter Property="SelectedBrush" Value="{DynamicResource ItemContainer.SelectedBrush}" />
+        <Setter Property="KeyboardNavigation.IsTabStop" Value="False" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type avalonia:ItemContainer}">
                     <Grid>
-                        <Border Background="{TemplateBinding Background}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
+                        <Border x:Name="Border"
                                 Padding="{TemplateBinding Padding}"
-                                x:Name="Border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="3">
                             <ContentPresenter Name="PART_ContentPresenter"
-                                              ContentTemplate="{TemplateBinding ContentTemplate}"
-                                              Content="{TemplateBinding Content}"
+                                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
                                               VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-                                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}" />
                         </Border>
                         <Rectangle Name="PART_KeyboardFocusVisual"
-                                   IsVisible="False"
+                                   Margin="-2"
                                    IsHitTestVisible="False"
-                                   Stroke="{DynamicResource NodifyEditor.FocusVisualBrush}"
-                                   StrokeThickness="1"
-                                   StrokeDashArray="2"
+                                   IsVisible="False"
                                    RadiusX="3"
                                    RadiusY="3"
-                                   Margin="-2" />
+                                   Stroke="{DynamicResource NodifyEditor.FocusVisualBrush}"
+                                   StrokeDashArray="2"
+                                   StrokeThickness="1" />
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
         <Style Selector="^[IsSelected=True]:ispreviewingselectable">
-            <Setter Property="BorderBrush"
-                    Value="{Binding RelativeSource={RelativeSource Self},Path=SelectedBrush}" />
-            <Setter Property="BorderThickness"
-                    Value="{Binding RelativeSource={RelativeSource Self},Path=SelectedBorderThickness}" />
-            <Setter Property="Margin"
-                    Value="{Binding RelativeSource={RelativeSource Self},Path=SelectedMargin}" />
+            <Setter Property="BorderBrush" Value="{Binding RelativeSource={RelativeSource Self}, Path=SelectedBrush}" />
+            <Setter Property="BorderThickness" Value="{Binding RelativeSource={RelativeSource Self}, Path=SelectedBorderThickness}" />
+            <Setter Property="Margin" Value="{Binding RelativeSource={RelativeSource Self}, Path=SelectedMargin}" />
         </Style>
         <Style Selector="^[IsPreviewingSelection=true]">
-            <Setter Property="BorderBrush"
-                    Value="{Binding RelativeSource={RelativeSource Self},Path= SelectedBrush}" />
-            <Setter Property="BorderThickness"
-                    Value="{Binding RelativeSource={RelativeSource Self},Path=SelectedBorderThickness}" />
-            <Setter Property="Margin"
-                    Value="{Binding RelativeSource={RelativeSource Self},Path=SelectedMargin}" />
+            <Setter Property="BorderBrush" Value="{Binding RelativeSource={RelativeSource Self}, Path=SelectedBrush}" />
+            <Setter Property="BorderThickness" Value="{Binding RelativeSource={RelativeSource Self}, Path=SelectedBorderThickness}" />
+            <Setter Property="Margin" Value="{Binding RelativeSource={RelativeSource Self}, Path=SelectedMargin}" />
         </Style>
         <Style Selector="^:isoverelement">
-            <Setter Property="BorderBrush"
-                    Value="{Binding RelativeSource={RelativeSource Self},Path=  HighlightBrush}" />
-            <Setter Property="BorderThickness"
-                    Value="{Binding RelativeSource={RelativeSource Self},Path=SelectedBorderThickness}" />
-            <Setter Property="Margin"
-                    Value="{Binding RelativeSource={RelativeSource Self},Path=SelectedMargin}" />
+            <Setter Property="BorderBrush" Value="{Binding RelativeSource={RelativeSource Self}, Path=HighlightBrush}" />
+            <Setter Property="BorderThickness" Value="{Binding RelativeSource={RelativeSource Self}, Path=SelectedBorderThickness}" />
+            <Setter Property="Margin" Value="{Binding RelativeSource={RelativeSource Self}, Path=SelectedMargin}" />
         </Style>
         <Style Selector="^:keyboardfocus /template/ Rectangle#PART_KeyboardFocusVisual">
             <Setter Property="IsVisible" Value="True" />

@@ -1,45 +1,36 @@
 ﻿<ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:local="clr-namespace:Nodify" 
-                    xmlns:nodes="clr-namespace:Nodify.Avalonia.Nodes"
-                    xmlns:connections="clr-namespace:Nodify.Avalonia.Connections">
+                    xmlns:connections="clr-namespace:Nodify.Avalonia.Connections"
+                    xmlns:local="clr-namespace:Nodify"
+                    xmlns:nodes="clr-namespace:Nodify.Avalonia.Nodes">
 
     <ControlTheme x:Key="{x:Type nodes:StateNode}" TargetType="nodes:StateNode">
-        <Setter Property="Background"
-                Value="{DynamicResource StateNode.BackgroundBrush}" />
-        <Setter Property="Foreground"
-                Value="{DynamicResource StateNode.ForegroundBrush}" />
-        <Setter Property="BorderBrush"
-                Value="{DynamicResource StateNode.BorderBrush}" />
-        <Setter Property="HighlightBrush"
-                Value="{DynamicResource StateNode.HighlightBrush}" />
-        <Setter Property="Padding"
-                Value="7 5" />
-        <Setter Property="BorderThickness"
-                Value="10" />
-        <Setter Property="CornerRadius"
-                Value="3" />
+        <Setter Property="Background" Value="{DynamicResource StateNode.BackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource StateNode.ForegroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource StateNode.BorderBrush}" />
+        <Setter Property="HighlightBrush" Value="{DynamicResource StateNode.HighlightBrush}" />
+        <Setter Property="Padding" Value="7 5" />
+        <Setter Property="BorderThickness" Value="10" />
+        <Setter Property="CornerRadius" Value="3" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type nodes:StateNode}">
                     <Border x:Name="Border"
-                            Padding="{TemplateBinding BorderThickness}"
                             Margin="{TemplateBinding Margin}"
+                            Padding="{TemplateBinding BorderThickness}"
                             CornerRadius="{TemplateBinding CornerRadius}">
                         <Border x:Name="PART_Content"
-                                Background="{TemplateBinding Background}"
-                                Padding="{TemplateBinding Padding}"
-                                Cursor="SizeAll"
                                 MinWidth="30"
                                 MinHeight="30"
-                                CornerRadius="{TemplateBinding CornerRadius}">
-                            <ContentPresenter Content="{TemplateBinding Content}"
-                                              ContentTemplate="{TemplateBinding ContentTemplate}"/>
+                                Padding="{TemplateBinding Padding}"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                Cursor="SizeAll">
+                            <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
                         </Border>
                         <Border.Styles>
                             <Style Selector="Border#Border">
-                                <Setter Property="Background"
-                                        Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+                                <Setter Property="Background" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
                             </Style>
                         </Border.Styles>
                     </Border>
@@ -47,12 +38,10 @@
             </Setter.Value>
         </Setter>
         <Style Selector="^:ringpointerover /template/ Border#Border">
-            <Setter Property="Background"
-                    Value="{Binding HighlightBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+            <Setter Property="Background" Value="{Binding HighlightBrush, RelativeSource={RelativeSource TemplatedParent}}" />
         </Style>
         <Style Selector="^[(connections|PendingConnection.IsOverElement)=true] /template/ Border#Border">
-            <Setter Property="Background"
-                    Value="{Binding HighlightBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+            <Setter Property="Background" Value="{Binding HighlightBrush, RelativeSource={RelativeSource TemplatedParent}}" />
         </Style>
     </ControlTheme>
 

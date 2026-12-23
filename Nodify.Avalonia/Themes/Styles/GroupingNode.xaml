@@ -1,39 +1,31 @@
-﻿<ResourceDictionary  xmlns:media="clr-namespace:Avalonia.Media;assembly=Avalonia.Base" 
-                     xmlns="https://github.com/avaloniaui"
+﻿<ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:local="clr-namespace:Nodify" 
+                    xmlns:local="clr-namespace:Nodify"
+                    xmlns:media="clr-namespace:Avalonia.Media;assembly=Avalonia.Base"
                     xmlns:nodes="clr-namespace:Nodify.Avalonia.Nodes">
 
     <ControlTemplate x:Key="DefaultResizeThumbTemplate" TargetType="Thumb">
-        <!-- A Path triangle stands in for the Windows-only Marlett resize-grip glyph,
-             which has no cross-platform equivalent. -->
-        <Path Data="M 8,0 L 8,8 L 0,8 Z"
-              Fill="{TemplateBinding Foreground}"
-              Width="8"
-              Height="8" />
+        <!--
+            A Path triangle stands in for the Windows-only Marlett resize-grip glyph,
+            which has no cross-platform equivalent.
+        -->
+        <Path Width="8"
+              Height="8"
+              Data="M 8,0 L 8,8 L 0,8 Z"
+              Fill="{TemplateBinding Foreground}" />
     </ControlTemplate>
 
     <ControlTheme x:Key="{x:Type nodes:GroupingNode}" TargetType="nodes:GroupingNode">
-        <Setter Property="Background"
-                Value="{DynamicResource GroupingNode.BackgroundBrush}" />
-        <Setter Property="Foreground"
-                Value="{DynamicResource GroupingNode.ForegroundBrush}" />
-        <Setter Property="HeaderBrush"
-                Value="{DynamicResource GroupingNode.HeaderBrush}" />
-        <Setter Property="BorderBrush"
-                Value="{DynamicResource GroupingNode.BorderBrush}" />
-        <Setter Property="Padding"
-                Value="7 3" />
-        <Setter Property="VerticalAlignment"
-                Value="Center" />
-        <Setter Property="HorizontalAlignment"
-                Value="Center" />
-        <Setter Property="MinHeight"
-                Value="30" />
-        <Setter Property="MinWidth"
-                Value="150" />
-        <Setter Property="ResizeThumbTemplate"
-                Value="{StaticResource DefaultResizeThumbTemplate}" />
+        <Setter Property="Background" Value="{DynamicResource GroupingNode.BackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource GroupingNode.ForegroundBrush}" />
+        <Setter Property="HeaderBrush" Value="{DynamicResource GroupingNode.HeaderBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GroupingNode.BorderBrush}" />
+        <Setter Property="Padding" Value="7 3" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="MinHeight" Value="30" />
+        <Setter Property="MinWidth" Value="150" />
+        <Setter Property="ResizeThumbTemplate" Value="{StaticResource DefaultResizeThumbTemplate}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate>
@@ -42,37 +34,38 @@
                             CornerRadius="3">
                         <Grid>
                             <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"
-                                               MinHeight="30" />
+                                <RowDefinition Height="Auto" MinHeight="30" />
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
 
-                            <Border Background="{TemplateBinding HeaderBrush}"
-                                    Cursor="SizeAll"
+                            <Border x:Name="PART_Header"
+                                    Background="{TemplateBinding HeaderBrush}"
                                     CornerRadius="3 3 0 0"
-                                    x:Name="PART_Header">
-                                <ContentPresenter Content="{TemplateBinding Header}"
-                                                  ContentTemplate="{TemplateBinding HeaderTemplate}"
-                                                  Margin="{TemplateBinding Padding}" />
+                                    Cursor="SizeAll">
+                                <ContentPresenter Margin="{TemplateBinding Padding}"
+                                                  Content="{TemplateBinding Header}"
+                                                  ContentTemplate="{TemplateBinding HeaderTemplate}" />
                             </Border>
 
                             <Grid Grid.Row="1"
-                                  IsHitTestVisible="{TemplateBinding IsContentHitTestVisible}"
-                                  Background="{TemplateBinding Background}">
+                                  Background="{TemplateBinding Background}"
+                                  IsHitTestVisible="{TemplateBinding IsContentHitTestVisible}">
                                 <ContentPresenter x:Name="PART_Content"
                                                   Content="{TemplateBinding Content}"
-                                                  ContentTemplate="{TemplateBinding ContentTemplate}"/>
+                                                  ContentTemplate="{TemplateBinding ContentTemplate}" />
                             </Grid>
 
-                            <!-- Resize thumb is a sibling of the content Grid (not nested inside it) so
-                                 IsContentHitTestVisible=False keeps content click-through without disabling
-                                 group resizing. -->
-                            <Thumb Grid.Row="1"
-                                   x:Name="PART_ResizeThumb"
+                            <!--
+                                Resize thumb is a sibling of the content Grid (not nested inside it) so
+                                IsContentHitTestVisible=False keeps content click-through without disabling
+                                group resizing.
+                            -->
+                            <Thumb x:Name="PART_ResizeThumb"
+                                   Grid.Row="1"
+                                   MinHeight="20"
+                                   Margin="0,0,2,2"
                                    HorizontalAlignment="Right"
                                    VerticalAlignment="Bottom"
-                                   Margin="0 0 2 2"
-                                   MinHeight="20"
                                    Cursor="BottomRightCorner"
                                    Foreground="{TemplateBinding Foreground}"
                                    IsVisible="{TemplateBinding CanResize}"

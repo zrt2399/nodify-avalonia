@@ -1,6 +1,6 @@
 ﻿<ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:local="clr-namespace:Nodify" 
+                    xmlns:local="clr-namespace:Nodify"
                     xmlns:nodes="clr-namespace:Nodify.Avalonia.Nodes">
 
     <DataTemplate x:Key="DefaultInputConnectorTemplate">
@@ -11,58 +11,38 @@
     </DataTemplate>
 
     <ControlTheme x:Key="DefaultHeaderContainerTheme" TargetType="Border">
-        <Setter Property="CornerRadius"
-                Value="3 3 0 0" />
-        <Setter Property="Padding"
-                Value="6 4 6 4" />
+        <Setter Property="CornerRadius" Value="3 3 0 0" />
+        <Setter Property="Padding" Value="6 4 6 4" />
     </ControlTheme>
     <ControlTheme x:Key="DefaultFooterContainerTheme" TargetType="Border">
-        <Setter Property="CornerRadius"
-                Value="0 0 3 3" />
-        <Setter Property="Padding"
-                Value="6 4 6 4" />
+        <Setter Property="CornerRadius" Value="0 0 3 3" />
+        <Setter Property="Padding" Value="6 4 6 4" />
     </ControlTheme>
 
     <ControlTheme x:Key="{x:Type nodes:Node}" TargetType="nodes:Node">
-        <Setter Property="Background"
-                Value="{DynamicResource Node.BackgroundBrush}" />
-        <Setter Property="Foreground"
-                Value="{DynamicResource Node.ForegroundBrush}" />
-        <Setter Property="ContentBrush"
-                Value="{DynamicResource Node.ContentBrush}" />
-        <Setter Property="HeaderBrush"
-                Value="{DynamicResource Node.HeaderBrush}" />
-        <Setter Property="FooterBrush"
-                Value="{DynamicResource Node.FooterBrush}" />
-        <Setter Property="BorderBrush"
-                Value="{DynamicResource Node.BorderBrush}" />
-        <Setter Property="MinHeight"
-                Value="15" />
-        <Setter Property="MinWidth"
-                Value="15" />
-        <Setter Property="VerticalAlignment"
-                Value="Top" />
-        <Setter Property="HorizontalAlignment"
-                Value="Center" />
-        <Setter Property="VerticalContentAlignment"
-                Value="Center" />
-        <Setter Property="HorizontalContentAlignment"
-                Value="Center" />
-        <Setter Property="InputConnectorTemplate"
-                Value="{StaticResource DefaultInputConnectorTemplate}" />
-        <Setter Property="OutputConnectorTemplate"
-                Value="{StaticResource DefaultOutputConnectorTemplate}" />
-        <Setter Property="HeaderContainerTheme"
-                Value="{StaticResource DefaultHeaderContainerTheme}" />
-        <Setter Property="FooterContainerTheme"
-                Value="{StaticResource DefaultFooterContainerTheme}" />
+        <Setter Property="Background" Value="{DynamicResource Node.BackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource Node.ForegroundBrush}" />
+        <Setter Property="ContentBrush" Value="{DynamicResource Node.ContentBrush}" />
+        <Setter Property="HeaderBrush" Value="{DynamicResource Node.HeaderBrush}" />
+        <Setter Property="FooterBrush" Value="{DynamicResource Node.FooterBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Node.BorderBrush}" />
+        <Setter Property="MinHeight" Value="15" />
+        <Setter Property="MinWidth" Value="15" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="InputConnectorTemplate" Value="{StaticResource DefaultInputConnectorTemplate}" />
+        <Setter Property="OutputConnectorTemplate" Value="{StaticResource DefaultOutputConnectorTemplate}" />
+        <Setter Property="HeaderContainerTheme" Value="{StaticResource DefaultHeaderContainerTheme}" />
+        <Setter Property="FooterContainerTheme" Value="{StaticResource DefaultFooterContainerTheme}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate>
-                    <Border Background="{TemplateBinding Background}"
+                    <Border Padding="{TemplateBinding Padding}"
+                            Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            Padding="{TemplateBinding Padding}"
                             CornerRadius="3">
                         <Grid>
                             <Grid.RowDefinitions>
@@ -71,61 +51,60 @@
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
 
-                            <!--Header-->
+                            <!--  Header  -->
                             <Border x:Name="PART_HeaderContainer"
-                                    IsVisible="{TemplateBinding HasHeader}"
+                                    Grid.ColumnSpan="3"
                                     Background="{TemplateBinding HeaderBrush}"
-                                    Theme="{TemplateBinding HeaderContainerTheme}"
-                                    Grid.ColumnSpan="3">
-                                <ContentPresenter Content="{TemplateBinding Header}"
-                                                  ContentTemplate="{TemplateBinding HeaderTemplate}"/>
+                                    IsVisible="{TemplateBinding HasHeader}"
+                                    Theme="{TemplateBinding HeaderContainerTheme}">
+                                <ContentPresenter Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}" />
                             </Border>
 
-                            <!--Body-->
+                            <!--  Body  -->
                             <Border x:Name="PART_ContentContainer"
-                                    Theme="{TemplateBinding ContentContainerTheme}"
-                                    Grid.Row="1">
+                                    Grid.Row="1"
+                                    Theme="{TemplateBinding ContentContainerTheme}">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <!--Data IN-->
-                                    <ItemsControl ItemsSource="{TemplateBinding Input}" Grid.Column="0"
+                                    <!--  Data IN  -->
+                                    <ItemsControl Grid.Column="0"
                                                   VerticalAlignment="{TemplateBinding VerticalAlignment}"
+                                                  Focusable="False"
                                                   ItemTemplate="{TemplateBinding InputConnectorTemplate}"
-                                                  Focusable="False" />
+                                                  ItemsSource="{TemplateBinding Input}" />
 
-                                    <!--Content-->
+                                    <!--  Content  -->
                                     <Border Grid.Column="1"
                                             Padding="{TemplateBinding ContentPadding}"
                                             Background="{TemplateBinding ContentBrush}">
-                                        <ContentPresenter VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                                                           Content="{TemplateBinding Content}"
-                                                          ContentTemplate="{TemplateBinding ContentTemplate}"/>
+                                                          ContentTemplate="{TemplateBinding ContentTemplate}" />
                                     </Border>
 
-                                    <!--Data OUT-->
-                                    <ItemsControl ItemsSource="{TemplateBinding Output}"
-                                                  ItemTemplate="{TemplateBinding OutputConnectorTemplate}"
-                                                  VerticalAlignment="{TemplateBinding VerticalAlignment}"
+                                    <!--  Data OUT  -->
+                                    <ItemsControl Grid.Column="2"
                                                   HorizontalAlignment="Right"
-                                                  Grid.Column="2"
-                                                  Focusable="False" />
+                                                  VerticalAlignment="{TemplateBinding VerticalAlignment}"
+                                                  Focusable="False"
+                                                  ItemTemplate="{TemplateBinding OutputConnectorTemplate}"
+                                                  ItemsSource="{TemplateBinding Output}" />
                                 </Grid>
                             </Border>
 
-                            <!--Footer-->
+                            <!--  Footer  -->
                             <Border x:Name="PART_FooterContainer"
-                                    IsVisible="{TemplateBinding HasFooter}"
-                                    Background="{TemplateBinding FooterBrush}"
-                                    Theme="{TemplateBinding FooterContainerTheme}"
                                     Grid.Row="2"
-                                    Grid.ColumnSpan="3">
-                                <ContentPresenter Content="{TemplateBinding Footer}"
-                                                  ContentTemplate="{TemplateBinding FooterTemplate}"/>
+                                    Grid.ColumnSpan="3"
+                                    Background="{TemplateBinding FooterBrush}"
+                                    IsVisible="{TemplateBinding HasFooter}"
+                                    Theme="{TemplateBinding FooterContainerTheme}">
+                                <ContentPresenter Content="{TemplateBinding Footer}" ContentTemplate="{TemplateBinding FooterTemplate}" />
                             </Border>
                         </Grid>
                     </Border>
@@ -133,18 +112,12 @@
             </Setter.Value>
         </Setter>
         <Style Selector="^[HasHeader=true]">
-            <Setter Property="Background"
-                    Value="{DynamicResource Node.BackgroundBrush}" />
-            <Setter Property="ContentBrush"
-                    Value="{DynamicResource Node.ContentBrush}" />
-            <Setter Property="HeaderBrush"
-                    Value="{DynamicResource Node.HeaderBrush}" />
-            <Setter Property="FooterBrush"
-                    Value="{DynamicResource Node.FooterBrush}" />
-            <Setter Property="BorderBrush"
-                    Value="{DynamicResource Node.BorderBrush}" />
-            <Setter Property="Foreground"
-                    Value="{DynamicResource Node.HeaderForegroundBrush}" />
+            <Setter Property="Background" Value="{DynamicResource Node.BackgroundBrush}" />
+            <Setter Property="ContentBrush" Value="{DynamicResource Node.ContentBrush}" />
+            <Setter Property="HeaderBrush" Value="{DynamicResource Node.HeaderBrush}" />
+            <Setter Property="FooterBrush" Value="{DynamicResource Node.FooterBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Node.BorderBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource Node.HeaderForegroundBrush}" />
         </Style>
     </ControlTheme>
 
