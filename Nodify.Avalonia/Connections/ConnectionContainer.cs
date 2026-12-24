@@ -160,6 +160,16 @@ namespace Nodify.Avalonia.Connections
                 this.FindDescendantOfType<BaseConnection>()?.UpdateFocusVisual();
                 UpdateFocusZIndex();
             }
+
+            if (change.Property == ZIndexProperty || change.Property == OpacityProperty)
+            {
+                Selector.Editor?.InvalidateConnectionLabelsOverlay();
+            }
+            else if (change.Property == IsVisibleProperty)
+            {
+                Selector.Editor?.InvalidateConnectionLabelsOverlay();
+                Selector.Editor?.ScheduleScrollbarsUpdate();
+            }
         }
 
         private void UpdateFocusZIndex()

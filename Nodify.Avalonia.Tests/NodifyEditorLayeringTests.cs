@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Templates;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.VisualTree;
@@ -188,7 +189,10 @@ public sealed class NodifyEditorLayeringTests
             window.Show();
             editor.ApplyTemplate();
             var host = editor.GetVisualDescendants().OfType<ConnectionsMultiSelector>().Single();
-            host.Template = new FuncControlTemplate<ConnectionsMultiSelector>((_, _) => new ItemsPresenter());
+            host.Template = new FuncControlTemplate<ConnectionsMultiSelector>((_, _) => new ItemsPresenter
+            {
+                ItemsPanel = new FuncTemplate<Panel?>(() => new Canvas())
+            });
             editor.Connections = new[] { first, second };
             host.ApplyTemplate();
             host.Measure(new Size(500, 500));
@@ -204,6 +208,109 @@ public sealed class NodifyEditorLayeringTests
             bitmap.Render(overlay);
 
             Assert.Equal(new[] { "FirstHighZ", "SecondLowZ" }, measureOrder);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void DisplayConnectionLabelsOnTop_HitTestPrefersTopLabelOverUnderlyingStroke()
+    {
+        var blueVertical = new LineConnection
+        {
+            Source = new Point(200, 100),
+            Target = new Point(200, 300),
+            SourceOffset = default,
+            TargetOffset = default,
+            Stroke = Brushes.DodgerBlue,
+            StrokeThickness = 2,
+            OutlineBrush = Brushes.Transparent,
+            OutlineThickness = 2,
+            Text = "采集结束",
+            TextBackground = Brushes.DodgerBlue,
+            TextPadding = new Thickness(8, 2)
+        };
+        var purpleHorizontal = new LineConnection
+        {
+            Source = new Point(100, 200),
+            Target = new Point(300, 200),
+            SourceOffset = default,
+            TargetOffset = default,
+            Stroke = Brushes.MediumPurple,
+            StrokeThickness = 4,
+            OutlineBrush = Brushes.Transparent,
+            OutlineThickness = 2
+        };
+        var editor = new NodifyEditor
+        {
+            Width = 500,
+            Height = 500,
+            DisplayConnectionLabelsOnTop = true,
+            ConnectionTemplate = new FuncDataTemplate<LineConnection>((c, _) => c)
+        };
+
+        var window = new Window
+        {
+            Width = 500,
+            Height = 500,
+            Content = editor
+        };
+
+        try
+        {
+            window.Show();
+            editor.ApplyTemplate();
+            var host = editor.GetVisualDescendants().OfType<ConnectionsMultiSelector>().Single();
+            host.Template = new FuncControlTemplate<ConnectionsMultiSelector>((_, _) => new ItemsPresenter
+            {
+                ItemsPanel = new FuncTemplate<Panel?>(() => new Canvas())
+            });
+            editor.Connections = new[] { blueVertical, purpleHorizontal };
+            host.ApplyTemplate();
+            host.Measure(new Size(500, 500));
+            host.Arrange(new Rect(0, 0, 500, 500));
+            editor.Measure(new Size(500, 500));
+            editor.Arrange(new Rect(0, 0, 500, 500));
+            _ = blueVertical.GeometryForHitTesting;
+            _ = purpleHorizontal.GeometryForHitTesting;
+            global::Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+
+            var labelCenter = new Point(200, 200);
+            Assert.True(blueVertical.HitTest(labelCenter));
+            Assert.False(purpleHorizontal.HitTest(labelCenter));
+
+            // Real visual-tree InputHitTest must also hit blueVertical (not purpleHorizontal's inner Shape),
+            // even when purpleHorizontal has higher ZIndex (e.g. from :pointerover styling).
+            purpleHorizontal.ZIndex = 30;
+            Assert.Same(blueVertical, editor.InputHitTest(labelCenter));
+
+            var purpleOnlyPoint = new Point(120, 200);
+            Assert.True(purpleHorizontal.HitTest(purpleOnlyPoint));
+            Assert.False(blueVertical.HitTest(purpleOnlyPoint));
+            Assert.Same(purpleHorizontal, editor.InputHitTest(purpleOnlyPoint));
+
+            // When both connections have overlapping labels, raising ZIndex switches hit-test priority.
+            purpleHorizontal.Text = "异常后跳转";
+            purpleHorizontal.TextBackground = Brushes.MediumPurple;
+            purpleHorizontal.TextPadding = new Thickness(8, 2);
+            blueVertical.ZIndex = 10;
+            purpleHorizontal.ZIndex = 0;
+            Assert.True(blueVertical.HitTest(labelCenter));
+            Assert.False(purpleHorizontal.HitTest(labelCenter));
+            Assert.Same(blueVertical, editor.InputHitTest(labelCenter));
+
+            purpleHorizontal.ZIndex = 30;
+            Assert.True(purpleHorizontal.HitTest(labelCenter));
+            Assert.False(blueVertical.HitTest(labelCenter));
+            Assert.Same(purpleHorizontal, editor.InputHitTest(labelCenter));
+
+            // Bottom half of a horizontal connection's label extends below the line's geometry bounds (y=200+2).
+            var labelBottom = new Point(200, 208);
+            Assert.True(purpleHorizontal.HitTest(labelBottom));
+            Assert.False(blueVertical.HitTest(labelBottom));
+            Assert.Same(purpleHorizontal, editor.InputHitTest(labelBottom));
         }
         finally
         {

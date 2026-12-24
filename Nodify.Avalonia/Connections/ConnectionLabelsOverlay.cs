@@ -13,7 +13,9 @@ namespace Nodify.Avalonia.Connections
     /// </summary>
     public class ConnectionLabelsOverlay : Control
     {
+        private readonly List<(BaseConnection Connection, ConnectionContainer? Container, Rect Bounds)> _renderedLabels = new();
         private NodifyEditor? _editor;
+        private bool _isDirty = true;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ConnectionLabelsOverlay"/> class.
@@ -24,11 +26,14 @@ namespace Nodify.Avalonia.Connections
             ClipToBounds = false;
         }
 
+        internal void MarkDirty() => _isDirty = true;
+
         /// <inheritdoc />
         protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
         {
             base.OnAttachedToVisualTree(e);
             _editor = this.FindAncestorOfType<NodifyEditor>();
+            _isDirty = true;
             InvalidateVisual();
         }
 
@@ -36,6 +41,8 @@ namespace Nodify.Avalonia.Connections
         protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
         {
             _editor = null;
+            _renderedLabels.Clear();
+            _isDirty = true;
             base.OnDetachedFromVisualTree(e);
         }
 
@@ -43,16 +50,14 @@ namespace Nodify.Avalonia.Connections
         protected override Size MeasureOverride(Size availableSize)
             => new Size(1d, 1d);
 
-        /// <inheritdoc />
-        public override void Render(DrawingContext context)
+        private List<(BaseConnection Connection, ConnectionContainer? Container, FormattedText Text, Point Position, Rect Bounds, int ZIndex, int Order, double Opacity)> CollectLabelEntries(NodifyEditor editor)
         {
-            var editor = _editor ?? this.FindAncestorOfType<NodifyEditor>();
-            if (editor is not { ShouldRenderConnectionLabelsInOverlay: true } || editor.ConnectionsHost is not Control host)
+            var entries = new List<(BaseConnection Connection, ConnectionContainer? Container, FormattedText Text, Point Position, Rect Bounds, int ZIndex, int Order, double Opacity)>();
+            if (editor.ConnectionsHost is not Control host)
             {
-                return;
+                return entries;
             }
 
-            var entries = new List<(BaseConnection Connection, FormattedText Text, Point Position, int ZIndex, int Order, double Opacity)>();
             int order = 0;
 
             // Measure all labels in original connection order first (so overlap-avoidance dependencies stay deterministic),
@@ -84,13 +89,9 @@ namespace Nodify.Avalonia.Connections
 
                 if (connection.MeasureTextLabel() is { } label)
                 {
-                    entries.Add((connection, label.Text, label.Position, zIndex, order++, opacity));
+                    var bounds = connection.ComputeTextLabelBounds(label.Text, label.Position);
+                    entries.Add((connection, container, label.Text, label.Position, bounds, zIndex, order++, opacity));
                 }
-            }
-
-            if (entries.Count == 0)
-            {
-                return;
             }
 
             entries.Sort(static (a, b) =>
@@ -99,8 +100,74 @@ namespace Nodify.Avalonia.Connections
                 return cmp != 0 ? cmp : a.Order.CompareTo(b.Order);
             });
 
-            foreach (var (connection, text, position, _, _, opacity) in entries)
+            return entries;
+        }
+
+        internal BaseConnection? GetTopmostLabelConnection(Point point)
+        {
+            var editor = _editor ?? this.FindAncestorOfType<NodifyEditor>();
+            if (editor is not { ShouldRenderConnectionLabelsInOverlay: true })
             {
+                return null;
+            }
+
+            if (_isDirty)
+            {
+                _renderedLabels.Clear();
+                var entries = CollectLabelEntries(editor);
+                for (int i = 0; i < entries.Count; i++)
+                {
+                    _renderedLabels.Add((entries[i].Connection, entries[i].Container, entries[i].Bounds));
+                }
+
+                _isDirty = false;
+            }
+
+            for (int i = _renderedLabels.Count - 1; i >= 0; i--)
+            {
+                var (connection, container, bounds) = _renderedLabels[i];
+                if (!bounds.Contains(point))
+                {
+                    continue;
+                }
+
+                if (!connection.IsEffectivelyVisible || !connection.IsHitTestVisible)
+                {
+                    continue;
+                }
+
+                if (container is { IsHitTestVisible: false })
+                {
+                    continue;
+                }
+
+                return connection;
+            }
+
+            return null;
+        }
+
+        /// <inheritdoc />
+        public override void Render(DrawingContext context)
+        {
+            var editor = _editor ?? this.FindAncestorOfType<NodifyEditor>();
+            _renderedLabels.Clear();
+            _isDirty = false;
+
+            if (editor is not { ShouldRenderConnectionLabelsInOverlay: true })
+            {
+                return;
+            }
+
+            var entries = CollectLabelEntries(editor);
+            if (entries.Count == 0)
+            {
+                return;
+            }
+
+            foreach (var (connection, container, text, position, bounds, _, _, opacity) in entries)
+            {
+                _renderedLabels.Add((connection, container, bounds));
                 if (opacity < 1d)
                 {
                     using (context.PushOpacity(opacity))

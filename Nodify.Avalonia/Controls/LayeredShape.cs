@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
 using Avalonia.Data;
 using Avalonia.Media;
+using Avalonia.Rendering;
 
 namespace Nodify.Avalonia
 {
@@ -66,7 +67,8 @@ namespace Nodify.Avalonia
             _underlayShape.Bind(StretchProperty, this.GetObservable(StretchProperty), BindingPriority.Template);
             _hitTestShape = new InnerShape { IsHitTestVisible = false };
             _hitTestShape.Bind(StretchProperty, this.GetObservable(StretchProperty), BindingPriority.Template);
-            _shape = new InnerShape { StretchReference = _hitTestShape };
+            bool delegatesHitTest = this is ICustomHitTest;
+            _shape = new InnerShape { StretchReference = _hitTestShape, IsHitTestVisible = !delegatesHitTest };
             _shape.Bind(StretchProperty, this.GetObservable(StretchProperty), BindingPriority.Template);
             _shape.Bind(FillProperty, this.GetObservable(FillProperty), BindingPriority.Template);
             _shape.Bind(StrokeProperty, this.GetObservable(StrokeProperty), BindingPriority.Template);
@@ -75,7 +77,7 @@ namespace Nodify.Avalonia
             _shape.Bind(StrokeDashOffsetProperty, this.GetObservable(StrokeDashOffsetProperty), BindingPriority.Template);
             _shape.Bind(StrokeLineCapProperty, this.GetObservable(StrokeLineCapProperty), BindingPriority.Template);
             _shape.Bind(StrokeJoinProperty, this.GetObservable(StrokeJoinProperty), BindingPriority.Template);
-            _renderer = new InnerRenderer();
+            _renderer = new InnerRenderer { IsHitTestVisible = false };
             Children.Add(_backgroundRenderer);
             Children.Add(_underlayShape);
             Children.Add(_hitTestShape);
@@ -127,7 +129,7 @@ namespace Nodify.Avalonia
                 _hitTestShape.StrokeThickness = thickness;
                 _hitTestShape.StrokeLineCap = lineCap;
                 _hitTestShape.StrokeJoin = lineJoin;
-                _hitTestShape.IsHitTestVisible = brush != null;
+                _hitTestShape.IsHitTestVisible = brush != null && this is not ICustomHitTest;
             }
         }
 

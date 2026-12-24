@@ -232,6 +232,7 @@ namespace Nodify.Avalonia.Connections
         {
             var editor = _editor;
             _editor = null;
+            LastTextLabelBounds = null;
             _focusVisualResourceSubscription?.Dispose();
             _focusVisualResourceSubscription = null;
             editor?.InvalidateConnectionLabelsOverlay();
@@ -726,6 +727,8 @@ namespace Nodify.Avalonia.Connections
             if (DirectionalArrowsCount > 0)
                 DrawDirectionalArrowsGeometry(arrows, source, target);
 
+            LastTextLabelBounds = null;
+            _editor?.InvalidateConnectionLabelsOverlay();
             _editor?.ScheduleScrollbarsUpdate();
             return line;
         }
@@ -850,6 +853,8 @@ namespace Nodify.Avalonia.Connections
             FontStyleProperty.Changed.AddClassHandler<BaseConnection>(OnContentExtentChanged);
             FontStretchProperty.Changed.AddClassHandler<BaseConnection>(OnContentExtentChanged);
             IsVisibleProperty.Changed.AddClassHandler<BaseConnection>(OnContentExtentChanged);
+            ZIndexProperty.Changed.AddClassHandler<BaseConnection>(OnLabelOverlayStateChanged);
+            OpacityProperty.Changed.AddClassHandler<BaseConnection>(OnLabelOverlayStateChanged);
             AffectsRender<BaseConnection>(IsAnimatingDirectionalArrowsProperty, DirectionalArrowsAnimationDurationProperty);
             IsAnimatingDirectionalArrowsProperty.Changed.AddClassHandler<BaseConnection>(OnIsAnimatingDirectionalArrowsChanged);
             DirectionalArrowsAnimationDurationProperty.Changed.AddClassHandler<BaseConnection>(OnDirectionalArrowsAnimationDurationChanged);
@@ -1089,7 +1094,14 @@ namespace Nodify.Avalonia.Connections
 
         private static void OnContentExtentChanged(BaseConnection sender, AvaloniaPropertyChangedEventArgs e)
         {
+            sender.LastTextLabelBounds = null;
+            sender._editor?.InvalidateConnectionLabelsOverlay();
             sender._editor?.ScheduleScrollbarsUpdate();
+        }
+
+        private static void OnLabelOverlayStateChanged(BaseConnection sender, AvaloniaPropertyChangedEventArgs e)
+        {
+            sender._editor?.InvalidateConnectionLabelsOverlay();
         }
 
         protected override Size MeasureOverride(Size availableSize)
@@ -1137,10 +1149,13 @@ namespace Nodify.Avalonia.Connections
             drawingContext.DrawRectangle(TextBackground, null, rect, radius, radius);
         }
 
+        internal Rect? LastTextLabelBounds { get; private set; }
+
         internal (FormattedText Text, Point Position)? MeasureTextLabel()
         {
             if (string.IsNullOrEmpty(Text))
             {
+                LastTextLabelBounds = null;
                 return null;
             }
 
@@ -1149,17 +1164,13 @@ namespace Nodify.Avalonia.Connections
 
             (Vector sourceOffset, Vector targetOffset) = GetOffset();
             var textPosition = GetTextPosition(text, Source + sourceOffset, Target + targetOffset);
+            LastTextLabelBounds = ComputeTextLabelBounds(text, textPosition);
             return (text, textPosition);
         }
 
-        internal Rect? GetTextLabelBounds()
+        internal Rect ComputeTextLabelBounds(FormattedText text, Point textPosition)
         {
-            if (MeasureTextLabel() is not { } label)
-            {
-                return null;
-            }
-
-            var rect = new Rect(label.Position, new Size(label.Text.Width, label.Text.Height));
+            var rect = new Rect(textPosition, new Size(text.Width, text.Height));
             if (TextBackground != null)
             {
                 var padding = TextPadding;
@@ -1174,6 +1185,16 @@ namespace Nodify.Avalonia.Connections
             }
 
             return rect;
+        }
+
+        internal Rect? GetTextLabelBounds()
+        {
+            if (MeasureTextLabel() is not { } label)
+            {
+                return null;
+            }
+
+            return ComputeTextLabelBounds(label.Text, label.Position);
         }
 
         internal void DrawTextLabel(DrawingContext drawingContext, FormattedText text, Point textPosition)
@@ -1252,6 +1273,22 @@ namespace Nodify.Avalonia.Connections
         /// <inheritdoc />
         public bool HitTest(Point point)
         {
+            var editor = _editor ??= this.FindAncestorOfType<NodifyEditor>();
+            if (editor is { ShouldRenderConnectionLabelsInOverlay: true })
+            {
+                if (editor.GetTopmostConnectionLabelAt(point) is { } labelOwner)
+                {
+                    return ReferenceEquals(labelOwner, this);
+                }
+            }
+            else if (Opacity > 0d
+                && !string.IsNullOrEmpty(Text)
+                && (LastTextLabelBounds ?? GetTextLabelBounds()) is { } textBounds
+                && textBounds.Contains(point))
+            {
+                return true;
+            }
+
             if (GeometryForHitTesting is not { } geometry)
             {
                 return false;

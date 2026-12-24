@@ -1729,8 +1729,14 @@ namespace Nodify.Avalonia
         internal bool ShouldRenderConnectionLabelsInOverlay
             => DisplayConnectionLabelsOnTop && ConnectionLabelsOverlay != null;
 
+        internal BaseConnection? GetTopmostConnectionLabelAt(Point point)
+            => ShouldRenderConnectionLabelsInOverlay
+                ? ConnectionLabelsOverlay!.GetTopmostLabelConnection(point)
+                : null;
+
         internal void InvalidateConnectionLabelsOverlay()
         {
+            ConnectionLabelsOverlay?.MarkDirty();
             if (!ShouldRenderConnectionLabelsInOverlay || _connectionLabelsOverlayInvalidationPending)
             {
                 return;
