@@ -39,6 +39,7 @@
         <Setter Property="IsTabStop" Value="False" />
         <Setter Property="EnableRealtimeSelection" Value="True" />
         <Setter Property="DisplayConnectionsOnTop" Value="False" />
+        <Setter Property="DisplayConnectionLabelsOnTop" Value="False" />
         <Setter Property="ConnectionTemplate" Value="{StaticResource ConnectionTemplate}" />
         <Setter Property="PendingConnectionTemplate" Value="{StaticResource PendingConnectionTemplate}" />
         <Setter Property="SelectionRectangleTheme" Value="{DynamicResource NodifyEditor.SelectionRectangleTheme}" />
@@ -72,6 +73,10 @@
                                     </ItemsPanelTemplate>
                                 </connections:ConnectionsMultiSelector.ItemsPanel>
                             </connections:ConnectionsMultiSelector>
+                            <connections:ConnectionLabelsOverlay x:Name="PART_ConnectionLabelsOverlay"
+                                                                 ClipToBounds="False"
+                                                                 IsHitTestVisible="False"
+                                                                 IsVisible="{TemplateBinding DisplayConnectionLabelsOnTop}" />
                             <ContentPresenter Content="{TemplateBinding PendingConnection}" ContentTemplate="{TemplateBinding PendingConnectionTemplate}" />
 
                             <Rectangle Canvas.Left="{Binding SelectedArea.X, RelativeSource={RelativeSource TemplatedParent}}"
@@ -181,7 +186,13 @@
         <Style Selector="^ /template/ ItemsControl#PART_ConnectionsHost">
             <Setter Property="ZIndex" Value="-1" />
         </Style>
+        <Style Selector="^ /template/ connections|ConnectionLabelsOverlay#PART_ConnectionLabelsOverlay">
+            <Setter Property="ZIndex" Value="-1" />
+        </Style>
         <Style Selector="^:connections-on-top /template/ ItemsControl#PART_ConnectionsHost">
+            <Setter Property="ZIndex" Value="0" />
+        </Style>
+        <Style Selector="^:connections-on-top /template/ connections|ConnectionLabelsOverlay#PART_ConnectionLabelsOverlay">
             <Setter Property="ZIndex" Value="0" />
         </Style>
         <Style Selector="^[IsPushingItems=True][PushedAreaOrientation=Horizontal]">

@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Layout;
+using Avalonia.VisualTree;
 
 namespace Nodify.Avalonia
 {
@@ -28,11 +29,20 @@ namespace Nodify.Avalonia
 
         static MinimapItem()
         {
-            // Invalidate MinimapPanel's arrange when Location changes.
-            // (ContentControl does not inherit Panel.AffectsParentArrange; calling
-            // InvalidateArrange on the parent panel achieves the same effect.)
-            LocationProperty.Changed.AddClassHandler<MinimapItem>(
-                (item, _) => (item.Parent as Layoutable)?.InvalidateMeasure());
+            // Invalidate MinimapPanel's measure & arrange when Location changes.
+            // MinimapItem's logical Parent is Minimap (ItemsControl), while its visual parent is MinimapPanel.
+            LocationProperty.Changed.AddClassHandler<MinimapItem>(static (item, _) =>
+            {
+                if (item.GetVisualParent() is Layoutable visualParent)
+                {
+                    visualParent.InvalidateMeasure();
+                    visualParent.InvalidateArrange();
+                }
+                else if (item.Parent is Layoutable logicalParent)
+                {
+                    logicalParent.InvalidateMeasure();
+                }
+            });
         }
     }
 }

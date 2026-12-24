@@ -223,6 +223,101 @@ public sealed class NodifyEditorPanningTests
     }
 
     [AvaloniaFact]
+    public void ScrollExtent_IncludesDecoratorsAndConnectionsBeyondItemsExtent()
+    {
+        var editor = new NodifyEditor { Width = 400, Height = 300 };
+        using var fixture = TestWindowFixture.Show(editor);
+        editor.ItemsExtent = new Rect(0, 0, 300, 200);
+        editor.ViewportLocation = new Point(0, 0);
+        Assert.Equal(400, editor.Extent.Width, 1);
+
+        // Decorator extending past ItemsExtent expands scrollbar Extent.
+        editor.DecoratorsExtent = new Rect(-20, 0, 480, 200);
+        Assert.True(editor.Extent.Width >= 480, $"Expected scrollbar extent >= 480, got {editor.Extent.Width}.");
+
+        // Connection geometry extending further right also expands scrollbar Extent.
+        var host = Assert.IsType<Connections.ConnectionsMultiSelector>(editor.ConnectionsHost);
+        host.Template = new global::Avalonia.Controls.Templates.FuncControlTemplate<Connections.ConnectionsMultiSelector>(
+            (_, _) => new global::Avalonia.Controls.Presenters.ItemsPresenter());
+        var connection = new Connections.LineConnection
+        {
+            Source = new Point(300, 100),
+            Target = new Point(560, 100),
+            SourceOffset = default,
+            TargetOffset = default,
+            Stroke = Brushes.Purple,
+            StrokeThickness = 2
+        };
+        editor.ConnectionTemplate = new global::Avalonia.Controls.Templates.FuncDataTemplate<Connections.LineConnection>((c, _) => c);
+        editor.Connections = new[] { connection };
+        host.ApplyTemplate();
+        host.Measure(new Size(400, 300));
+        host.Arrange(new Rect(0, 0, 400, 300));
+        _ = connection.GeometryForHitTesting;
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(editor.Extent.Width >= 580, $"Expected scrollbar extent to include connection up to 560 (+20 left decorator), got {editor.Extent.Width}.");
+
+        // Connection text label extending past a vertical connection also expands scrollbar Extent.
+        var verticalWithLabel = new Connections.LineConnection
+        {
+            Source = new Point(560, 40),
+            Target = new Point(560, 200),
+            SourceOffset = default,
+            TargetOffset = default,
+            Stroke = Brushes.Purple,
+            StrokeThickness = 2,
+            Text = "LongConnectionLabel",
+            TextBackground = Brushes.Purple,
+            TextPadding = new Thickness(8, 2)
+        };
+        editor.Connections = new[] { connection, verticalWithLabel };
+        host.Measure(new Size(400, 300));
+        host.Arrange(new Rect(0, 0, 400, 300));
+        _ = verticalWithLabel.GeometryForHitTesting;
+        Dispatcher.UIThread.RunJobs();
+
+        var labelBounds = verticalWithLabel.GetTextLabelBounds();
+        Assert.NotNull(labelBounds);
+        Assert.True(labelBounds.Value.Right > 560, "Expected label to extend past x=560.");
+        Assert.True(editor.Extent.Width >= labelBounds.Value.Right - (-20) - 0.5,
+            $"Expected scrollbar extent to cover text label right edge {labelBounds.Value.Right}, got {editor.Extent.Width}.");
+
+        // Hiding the labeled connection shrinks scrollbar Extent back to the remaining content.
+        verticalWithLabel.IsVisible = false;
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(editor.Extent.Width < labelBounds.Value.Right - (-20) - 0.5,
+            $"Expected scrollbar extent to shrink after hiding labeled connection, got {editor.Extent.Width}.");
+
+        // Showing it again restores scrollbar Extent.
+        verticalWithLabel.IsVisible = true;
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(editor.Extent.Width >= labelBounds.Value.Right - (-20) - 0.5,
+            $"Expected scrollbar extent to restore after showing labeled connection, got {editor.Extent.Width}.");
+    }
+
+    [AvaloniaFact]
+    public void NodifyCanvas_HiddenChildIsExcludedFromExtent()
+    {
+        var canvas = new NodifyCanvas();
+        var visibleItem = new DecoratorContainer { Location = new Point(0, 0), Width = 100, Height = 50 };
+        var hiddenItem = new DecoratorContainer { Location = new Point(800, 600), Width = 100, Height = 50, IsVisible = false };
+        canvas.Children.Add(visibleItem);
+        canvas.Children.Add(hiddenItem);
+
+        canvas.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        canvas.Arrange(new Rect(0, 0, 1000, 1000));
+
+        Assert.Equal(new Rect(0, 0, 100, 50), canvas.Extent);
+
+        hiddenItem.IsVisible = true;
+        canvas.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        canvas.Arrange(new Rect(0, 0, 1000, 1000));
+
+        Assert.Equal(new Rect(0, 0, 900, 650), canvas.Extent);
+    }
+
+    [AvaloniaFact]
     public void StaleScrollOffset_DoesNotOverrideActivePanning_AndScrollsAgainAfterItEnds()
     {
         var editor = new NodifyEditor

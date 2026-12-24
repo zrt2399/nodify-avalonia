@@ -48,6 +48,11 @@ namespace Nodify.Avalonia
             Controls children = Children;
             for (int i = 0; i < children.Count; i++)
             {
+                if (!children[i].IsVisible)
+                {
+                    continue;
+                }
+
                 var item = (INodifyCanvasItem)children[i];
                 item.Arrange(new Rect(item.Location, item.DesiredSize));
 

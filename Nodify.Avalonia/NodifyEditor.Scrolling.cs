@@ -2,6 +2,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Nodify.Avalonia.Helpers;
 using System;
 
@@ -30,6 +32,7 @@ public partial class NodifyEditor : ILogicalScrollable
     // Guards against re-entrant scrollbar updates while a programmatic scroll is in progress.
     private bool _isScrolling;
     private bool _isUpdatingScrollbars;
+    private bool _scrollbarsUpdatePending;
 
     private Point? _viewportLocationBeforeScrolling;
 
@@ -81,6 +84,19 @@ public partial class NodifyEditor : ILogicalScrollable
 
     public Control? GetControlInDirection(NavigationDirection direction, Control? from) => null;
 
+    internal void ScheduleScrollbarsUpdate()
+    {
+        if (_scrollbarsUpdatePending || _isScrolling || !this.IsAttachedToVisualTree())
+            return;
+
+        _scrollbarsUpdatePending = true;
+        Dispatcher.UIThread.Post(() =>
+        {
+            _scrollbarsUpdatePending = false;
+            UpdateScrollbars();
+        }, DispatcherPriority.Loaded);
+    }
+
     // The _isScrolling guard prevents re-entry while a programmatic scroll updates ViewportLocation.
     private void UpdateScrollbars()
     {
@@ -89,7 +105,7 @@ public partial class NodifyEditor : ILogicalScrollable
 
         _viewportLocationBeforeScrolling = null;
 
-        var (extent, offset) = ScrollingMath.ComputeScrollbars(ItemsExtent, ViewportLocation, ViewportSize);
+        var (extent, offset) = ScrollingMath.ComputeScrollbars(GetContentExtent(), ViewportLocation, ViewportSize);
         _extentWidth = extent.Width;
         _extentHeight = extent.Height;
         _horizontalOffset = offset.X;
@@ -114,7 +130,7 @@ public partial class NodifyEditor : ILogicalScrollable
         _isScrolling = true;
 
         SetCurrentValue(ViewportLocationProperty, ScrollingMath.ComputeViewportLocationOnScroll(
-            ItemsExtent,
+            GetContentExtent(),
             _viewportLocationBeforeScrolling.Value,
             new Vector(_horizontalOffset, _verticalOffset)));
 

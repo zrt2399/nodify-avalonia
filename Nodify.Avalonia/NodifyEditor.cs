@@ -465,9 +465,10 @@ namespace Nodify.Avalonia
         public static readonly StyledProperty<double> BringIntoViewSpeedProperty = AvaloniaProperty.Register<NodifyEditor,double>(nameof(BringIntoViewSpeed), 1000d);
         public static readonly StyledProperty<double> BringIntoViewMaxDurationProperty = AvaloniaProperty.Register<NodifyEditor,double>(nameof(BringIntoViewMaxDuration),1d);
         public static readonly StyledProperty<bool> DisplayConnectionsOnTopProperty = AvaloniaProperty.Register<NodifyEditor,bool>(nameof(DisplayConnectionsOnTop), false);
+        public static readonly StyledProperty<bool> DisplayConnectionLabelsOnTopProperty = AvaloniaProperty.Register<NodifyEditor, bool>(nameof(DisplayConnectionLabelsOnTop), false);
         public static readonly StyledProperty<bool> DisableAutoPanningProperty = AvaloniaProperty.Register<NodifyEditor,bool>(nameof(DisableAutoPanning),false);
-        public static readonly StyledProperty<double> AutoPanSpeedProperty = AvaloniaProperty.Register<NodifyEditor,double>(nameof(AutoPanSpeed), 5d);
-        public static readonly StyledProperty<double> AutoPanEdgeDistanceProperty = AvaloniaProperty.Register<NodifyEditor,double>(nameof(AutoPanEdgeDistance), 20d);
+        public static readonly StyledProperty<double> AutoPanSpeedProperty = AvaloniaProperty.Register<NodifyEditor,double>(nameof(AutoPanSpeed), 4d);
+        public static readonly StyledProperty<double> AutoPanEdgeDistanceProperty = AvaloniaProperty.Register<NodifyEditor,double>(nameof(AutoPanEdgeDistance), 8d);
         public static readonly StyledProperty<IDataTemplate?> ConnectionTemplateProperty = AvaloniaProperty.Register<NodifyEditor, IDataTemplate?>(nameof(ConnectionTemplate));
         public static readonly StyledProperty<IDataTemplate?> DecoratorTemplateProperty = AvaloniaProperty.Register<NodifyEditor, IDataTemplate?>(nameof(DecoratorTemplate));
         public static readonly StyledProperty<IDataTemplate?> PendingConnectionTemplateProperty = AvaloniaProperty.Register<NodifyEditor, IDataTemplate?>(nameof(PendingConnectionTemplate));
@@ -500,6 +501,16 @@ namespace Nodify.Avalonia
         {
             get => (bool)GetValue(DisplayConnectionsOnTopProperty);
             set => SetValue(DisplayConnectionsOnTopProperty, value);
+        }
+
+        /// <summary>
+        /// Gets or sets whether connection text labels are rendered in a dedicated layer above all connection strokes.
+        /// Defaults to <see langword="false"/> to preserve per-connection inline text rendering.
+        /// </summary>
+        public bool DisplayConnectionLabelsOnTop
+        {
+            get => GetValue(DisplayConnectionLabelsOnTopProperty);
+            set => SetValue(DisplayConnectionLabelsOnTopProperty, value);
         }
 
         /// <summary>
@@ -1090,6 +1101,7 @@ namespace Nodify.Avalonia
             GridCellSizeProperty.Changed.AddClassHandler<NodifyEditor, uint>(OnGridCellSizeChanged);
             DisablePanningProperty.Changed.AddClassHandler<NodifyEditor, bool>(OnDisablePanningChanged);
             ItemsExtentProperty.Changed.AddClassHandler<NodifyEditor, Rect>((editor, _) => editor.UpdateScrollbars());
+            DecoratorsExtentProperty.Changed.AddClassHandler<NodifyEditor, Rect>((editor, _) => editor.UpdateScrollbars());
             CanSelectMultipleItemsProperty.Changed.AddClassHandler<NodifyEditor, bool>(OnCanSelectMultipleItemsChanged);
         }
 
@@ -1132,6 +1144,7 @@ namespace Nodify.Avalonia
         {
             base.OnApplyTemplate(e);
             ConnectionsHost = e.NameScope.Find<Control>("PART_ConnectionsHost");
+            ConnectionLabelsOverlay = e.NameScope.Find<Connections.ConnectionLabelsOverlay>("PART_ConnectionLabelsOverlay");
             SetConnectionsNavigationLayer(ConnectionsHost as Connections.ConnectionsMultiSelector);
             SetDecoratorsNavigationLayer(e.NameScope.Find<DecoratorsControl>("PART_DecoratorsHost"));
             PseudoClasses.Set(ConnectionsOnTopPseudoClass, DisplayConnectionsOnTop);
@@ -1160,6 +1173,10 @@ namespace Nodify.Avalonia
             if (change.Property == DisplayConnectionsOnTopProperty)
             {
                 PseudoClasses.Set(ConnectionsOnTopPseudoClass, DisplayConnectionsOnTop);
+            }
+            else if (change.Property == DisplayConnectionLabelsOnTopProperty)
+            {
+                RefreshConnectionLabelRendering();
             }
 
             if (change.Property == ViewportZoomProperty
@@ -1493,7 +1510,21 @@ namespace Nodify.Avalonia
                 foreach (var line in host.GetVisualDescendants().OfType<Connections.BaseConnection>())
                 {
                     if (line.IsEffectivelyVisible && line.GeometryForHitTesting is { } geometry)
-                        bounds = bounds == default ? geometry.Bounds : bounds.Union(geometry.Bounds);
+                    {
+                        var lineBounds = geometry.Bounds;
+                        if (lineBounds.Width > 0 || lineBounds.Height > 0)
+                        {
+                            double strokePad = Math.Max(0d, line.StrokeThickness) / 2d;
+                            if (line.OutlineBrush != null && line.OutlineThickness > 0d)
+                                strokePad += line.OutlineThickness;
+                            if (strokePad > 0d)
+                                lineBounds = lineBounds.Inflate(strokePad);
+                            bounds = bounds == default ? lineBounds : bounds.Union(lineBounds);
+
+                            if (line.GetTextLabelBounds() is { } textBounds && (textBounds.Width > 0 || textBounds.Height > 0))
+                                bounds = bounds.Union(textBounds);
+                        }
+                    }
                 }
             }
 
@@ -1513,14 +1544,16 @@ namespace Nodify.Avalonia
             if (e.Pointer.Captured is ItemContainer item)
                 return item.Editor == this && IsDragging && DragAutoPanned != null;
 
+            if (e.Pointer.Captured is Connections.Connector connector)
+                return connector.Editor == this && connector.IsPendingConnection;
+
             if (ReferenceEquals(e.Pointer.Captured, this))
             {
                 // Capture starts on press. Only a real drag may move the viewport.
                 if (IsSelecting)
                     return IsDraggingSelection;
 
-                if (!IsCutting && !IsPushingItems)
-                    return false;
+                return IsCutting || IsPushingItems;
             }
 
             return this.IsPointerCapturedWithin(e);
@@ -1566,9 +1599,21 @@ namespace Nodify.Avalonia
                     return;
                 }
 
+                if (_currentPointerArgs.Pointer.Captured is Connections.Connector connector && connector.IsPendingConnection)
+                {
+                    connector.UpdatePendingConnection(MouseLocation);
+                    return;
+                }
+
                 if (IsSelecting && ReferenceEquals(_currentPointerArgs.Pointer.Captured, this))
                 {
                     UpdateSelection(MouseLocation);
+                    return;
+                }
+
+                if (IsCutting && ReferenceEquals(_currentPointerArgs.Pointer.Captured, this))
+                {
+                    UpdateCuttingLine(MouseLocation);
                     return;
                 }
 
@@ -1674,6 +1719,50 @@ namespace Nodify.Avalonia
         /// </summary>
         protected internal Control? ConnectionsHost { get; private set; }
 
+        /// <summary>
+        /// Gets the <see cref="Connections.ConnectionLabelsOverlay"/> looked up during template application.
+        /// </summary>
+        private ConnectionLabelsOverlay? ConnectionLabelsOverlay { get; set; }
+
+        private bool _connectionLabelsOverlayInvalidationPending;
+
+        internal bool ShouldRenderConnectionLabelsInOverlay
+            => DisplayConnectionLabelsOnTop && ConnectionLabelsOverlay != null;
+
+        internal void InvalidateConnectionLabelsOverlay()
+        {
+            if (!ShouldRenderConnectionLabelsInOverlay || _connectionLabelsOverlayInvalidationPending)
+            {
+                return;
+            }
+
+            _connectionLabelsOverlayInvalidationPending = true;
+            Dispatcher.UIThread.Post(() =>
+            {
+                _connectionLabelsOverlayInvalidationPending = false;
+                if (ShouldRenderConnectionLabelsInOverlay)
+                {
+                    ConnectionLabelsOverlay!.InvalidateVisual();
+                }
+            }, DispatcherPriority.Render);
+        }
+
+        private void RefreshConnectionLabelRendering()
+        {
+            if (ConnectionsHost is { } host)
+            {
+                foreach (var visual in host.GetVisualDescendants())
+                {
+                    if (visual is BaseConnection connection)
+                    {
+                        connection.InvalidateVisual();
+                    }
+                }
+            }
+
+            ConnectionLabelsOverlay?.InvalidateVisual();
+        }
+
         private bool _lastInputWasKeyboard;
 
         internal bool LastInputWasKeyboard => _lastInputWasKeyboard;
@@ -1777,7 +1866,9 @@ namespace Nodify.Avalonia
 
             // Release the mouse capture if there's no interaction in progress (e.g. a keyboard-driven
             // Cancel gesture ended a pan/select drag without a PointerReleased event).
-            if (!InputProcessor.RequiresInputCapture && _currentPointerArgs?.Pointer.Captured == this)
+            // Do not release capture when a modifier key (Alt/Shift/Ctrl) is lifted mid-drag.
+            if (!InputProcessor.RequiresInputCapture && !IsSelecting && !IsPanning && !IsCutting && !IsPushingItems
+                && _currentPointerArgs?.Pointer.Captured == this)
             {
                 this.ReleaseMouseCapture(_currentPointerArgs);
             }

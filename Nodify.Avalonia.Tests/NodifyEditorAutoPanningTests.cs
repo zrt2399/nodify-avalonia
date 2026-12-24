@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
@@ -5,6 +6,8 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.VisualTree;
+using Nodify.Avalonia.Connections;
 using Xunit;
 
 namespace Nodify.Avalonia.Tests;
@@ -107,9 +110,9 @@ public sealed class NodifyEditorAutoPanningTests
     }
 
     [AvaloniaTheory]
-    [InlineData(379, 140, 0, 0)]
-    [InlineData(380, 140, 1, 0)]
-    [InlineData(10, 140, -1, 0)]
+    [InlineData(391, 140, 0, 0)]
+    [InlineData(392, 140, 1, 0)]
+    [InlineData(8, 140, -1, 0)]
     [InlineData(435, 140, 1, 0)]
     [InlineData(-32, 330, -1, 1)]
     [InlineData(200, -30, 0, -1)]
@@ -159,8 +162,9 @@ public sealed class NodifyEditorAutoPanningTests
     }
 
     [AvaloniaTheory]
-    [InlineData(379, 140, 0, 0)]
-    [InlineData(380, 140, 1, 0)]
+    [InlineData(391, 140, 0, 0)]
+    [InlineData(392, 140, 1, 0)]
+    [InlineData(8, 140, -1, 0)]
     [InlineData(435, 140, 1, 0)]
     [InlineData(-32, 330, -1, 1)]
     [InlineData(200, -30, 0, -1)]
@@ -253,5 +257,129 @@ public sealed class NodifyEditorAutoPanningTests
         await Task.Delay(50);
         Assert.Equal(stopped, editor.ViewportLocation);
         window.MouseUp(outside, MouseButton.Left);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(391, 140, 0, 0)]
+    [InlineData(392, 140, 1, 0)]
+    [InlineData(8, 140, -1, 0)]
+    [InlineData(435, 140, 1, 0)]
+    [InlineData(-32, 330, -1, 1)]
+    [InlineData(200, -30, 0, -1)]
+    public async Task PendingConnectionTracksStationaryPointerDuringAutoPan(int x, int y, int dx, int dy)
+    {
+        var connector = new Connector
+        {
+            Width = 24,
+            Height = 24,
+            Background = Brushes.Transparent,
+            DataContext = "source-port"
+        };
+        var editor = new NodifyEditor { ViewportZoom = 0.5, DisableAutoPanning = true };
+        var item = new ItemContainer(editor)
+        {
+            Location = new Point(160, 140),
+            Width = 80,
+            Height = 80,
+            Content = connector
+        };
+        editor.Items.Add(item);
+        using var fixture = TestWindowFixture.Show(editor);
+        var window = fixture.Window;
+        var pending = editor.GetVisualDescendants().OfType<PendingConnection>().Single();
+
+        var start = connector.TranslatePoint(new Point(12, 12), window)!.Value;
+        window.MouseMove(start);
+        window.MouseDown(start, MouseButton.Left, Left);
+        Assert.True(connector.IsPendingConnection);
+        Assert.True(pending.IsVisible);
+
+        var edge = new Point(x, y);
+        window.MouseMove(edge, Left);
+        var before = editor.ViewportLocation;
+
+        editor.DisableAutoPanning = false;
+        await Task.Delay(100);
+        var pan = editor.ViewportLocation - before;
+        Assert.Equal(dx, System.Math.Sign(pan.X));
+        Assert.Equal(dy, System.Math.Sign(pan.Y));
+        var expectedTarget = editor.ViewportLocation + edge * 2;
+        Assert.Equal(expectedTarget.X, pending.TargetAnchor.X, 1);
+        Assert.Equal(expectedTarget.Y, pending.TargetAnchor.Y, 1);
+
+        window.MouseUp(edge, MouseButton.Left);
+        Assert.False(connector.IsPendingConnection);
+        Assert.False(pending.IsVisible);
+        var stopped = editor.ViewportLocation;
+        await Task.Delay(50);
+        Assert.Equal(stopped, editor.ViewportLocation);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(391, 140, 0, 0)]
+    [InlineData(392, 140, 1, 0)]
+    [InlineData(8, 140, -1, 0)]
+    [InlineData(435, 140, 1, 0)]
+    [InlineData(-32, 330, -1, 1)]
+    [InlineData(200, -30, 0, -1)]
+    public async Task CuttingLineTracksStationaryPointerDuringAutoPanEvenAfterModifierRelease(int x, int y, int dx, int dy)
+    {
+        var editor = new NodifyEditor { ViewportZoom = 0.5, DisableAutoPanning = true };
+        using var fixture = TestWindowFixture.Show(editor);
+        var window = fixture.Window;
+
+        var start = new Point(100, 80);
+        window.MouseMove(start);
+        window.MouseDown(start, MouseButton.Left, Left | RawInputModifiers.Alt | RawInputModifiers.Shift);
+        Assert.True(editor.IsCutting);
+
+        // Releasing modifier keys mid-drag must not release pointer capture or cancel auto-panning.
+        window.KeyRelease(Key.LeftAlt, RawInputModifiers.Shift, PhysicalKey.AltLeft, null);
+        window.KeyRelease(Key.LeftShift, RawInputModifiers.None, PhysicalKey.ShiftLeft, null);
+        Assert.True(editor.IsCutting);
+
+        var edge = new Point(x, y);
+        window.MouseMove(edge, Left);
+        var before = editor.ViewportLocation;
+
+        editor.DisableAutoPanning = false;
+        await Task.Delay(100);
+        var pan = editor.ViewportLocation - before;
+        Assert.Equal(dx, System.Math.Sign(pan.X));
+        Assert.Equal(dy, System.Math.Sign(pan.Y));
+        var expectedEnd = editor.ViewportLocation + edge * 2;
+        Assert.Equal(expectedEnd.X, editor.CuttingLineEnd.X, 1);
+        Assert.Equal(expectedEnd.Y, editor.CuttingLineEnd.Y, 1);
+
+        window.MouseUp(edge, MouseButton.Left);
+        Assert.False(editor.IsCutting);
+        var stopped = editor.ViewportLocation;
+        await Task.Delay(50);
+        Assert.Equal(stopped, editor.ViewportLocation);
+    }
+
+    [AvaloniaFact]
+    public void MinimapPanel_InvalidatesAndRefreshesWhenItemLocationChanges()
+    {
+        var panel = new MinimapPanel { ViewportLocation = default, ViewportSize = new Size(400, 300) };
+        var item = new MinimapItem { Location = new Point(20, 20), Width = 100, Height = 60 };
+        panel.Children.Add(item);
+
+        var window = new Window { Width = 400, Height = 300, Content = panel };
+        try
+        {
+            window.Show();
+            window.UpdateLayout();
+            Assert.Equal(new Rect(20, 20, 100, 60), panel.ItemsExtent);
+
+            item.Location = new Point(320, 180);
+            window.UpdateLayout();
+
+            Assert.Equal(new Rect(320, 180, 100, 60), panel.ItemsExtent);
+        }
+        finally
+        {
+            window.Close();
+        }
     }
 }

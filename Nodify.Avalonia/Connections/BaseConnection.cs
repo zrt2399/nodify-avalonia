@@ -165,6 +165,7 @@ namespace Nodify.Avalonia.Connections
         Control IKeyboardFocusTarget<Control>.Element => this;
 
         private IDisposable? _focusVisualResourceSubscription;
+        private NodifyEditor? _editor;
 
         internal void UpdateFocusVisual() => InvalidateBackgroundVisual();
 
@@ -218,16 +219,23 @@ namespace Nodify.Avalonia.Connections
         protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
         {
             base.OnAttachedToVisualTree(e);
+            _editor = this.FindAncestorOfType<NodifyEditor>();
             _focusVisualResourceSubscription?.Dispose();
             _focusVisualResourceSubscription = this
                 .GetResourceObservable(FocusVisualPenKey, static value => value)
                 .Subscribe(new FocusVisualResourceObserver(this));
+            _editor?.InvalidateConnectionLabelsOverlay();
+            _editor?.ScheduleScrollbarsUpdate();
         }
 
         protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
         {
+            var editor = _editor;
+            _editor = null;
             _focusVisualResourceSubscription?.Dispose();
             _focusVisualResourceSubscription = null;
+            editor?.InvalidateConnectionLabelsOverlay();
+            editor?.ScheduleScrollbarsUpdate();
             base.OnDetachedFromVisualTree(e);
         }
 
@@ -718,6 +726,7 @@ namespace Nodify.Avalonia.Connections
             if (DirectionalArrowsCount > 0)
                 DrawDirectionalArrowsGeometry(arrows, source, target);
 
+            _editor?.ScheduleScrollbarsUpdate();
             return line;
         }
 
@@ -832,6 +841,15 @@ namespace Nodify.Avalonia.Connections
             StrokeThicknessProperty.Changed.AddClassHandler<BaseConnection>(OnOutlinePenChanged);
             StrokeLineCapProperty.Changed.AddClassHandler<BaseConnection>(OnOutlinePenChanged);
             StrokeJoinProperty.Changed.AddClassHandler<BaseConnection>(OnOutlinePenChanged);
+            TextProperty.Changed.AddClassHandler<BaseConnection>(OnContentExtentChanged);
+            TextBackgroundProperty.Changed.AddClassHandler<BaseConnection>(OnContentExtentChanged);
+            TextPaddingProperty.Changed.AddClassHandler<BaseConnection>(OnContentExtentChanged);
+            FontSizeProperty.Changed.AddClassHandler<BaseConnection>(OnContentExtentChanged);
+            FontFamilyProperty.Changed.AddClassHandler<BaseConnection>(OnContentExtentChanged);
+            FontWeightProperty.Changed.AddClassHandler<BaseConnection>(OnContentExtentChanged);
+            FontStyleProperty.Changed.AddClassHandler<BaseConnection>(OnContentExtentChanged);
+            FontStretchProperty.Changed.AddClassHandler<BaseConnection>(OnContentExtentChanged);
+            IsVisibleProperty.Changed.AddClassHandler<BaseConnection>(OnContentExtentChanged);
             AffectsRender<BaseConnection>(IsAnimatingDirectionalArrowsProperty, DirectionalArrowsAnimationDurationProperty);
             IsAnimatingDirectionalArrowsProperty.Changed.AddClassHandler<BaseConnection>(OnIsAnimatingDirectionalArrowsChanged);
             DirectionalArrowsAnimationDurationProperty.Changed.AddClassHandler<BaseConnection>(OnDirectionalArrowsAnimationDurationChanged);
@@ -1066,6 +1084,12 @@ namespace Nodify.Avalonia.Connections
                 sender.StrokeLineCap,
                 sender.StrokeJoin);
             sender.InvalidateMeasure();
+            sender._editor?.ScheduleScrollbarsUpdate();
+        }
+
+        private static void OnContentExtentChanged(BaseConnection sender, AvaloniaPropertyChangedEventArgs e)
+        {
+            sender._editor?.ScheduleScrollbarsUpdate();
         }
 
         protected override Size MeasureOverride(Size availableSize)
@@ -1113,6 +1137,64 @@ namespace Nodify.Avalonia.Connections
             drawingContext.DrawRectangle(TextBackground, null, rect, radius, radius);
         }
 
+        internal (FormattedText Text, Point Position)? MeasureTextLabel()
+        {
+            if (string.IsNullOrEmpty(Text))
+            {
+                return null;
+            }
+
+            var typeface = new Typeface(FontFamily, FontStyle, FontWeight, FontStretch);
+            var text = new FormattedText(Text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, typeface, FontSize, Foreground ?? Stroke);
+
+            (Vector sourceOffset, Vector targetOffset) = GetOffset();
+            var textPosition = GetTextPosition(text, Source + sourceOffset, Target + targetOffset);
+            return (text, textPosition);
+        }
+
+        internal Rect? GetTextLabelBounds()
+        {
+            if (MeasureTextLabel() is not { } label)
+            {
+                return null;
+            }
+
+            var rect = new Rect(label.Position, new Size(label.Text.Width, label.Text.Height));
+            if (TextBackground != null)
+            {
+                var padding = TextPadding;
+                rect = new Rect(
+                    rect.TopLeft - new Vector(padding.Left, padding.Top),
+                    new Size(rect.Width + padding.Left + padding.Right, rect.Height + padding.Top + padding.Bottom));
+
+                if (OutlineBrush != null && OutlineThickness > 0d)
+                {
+                    rect = rect.Inflate(OutlineThickness);
+                }
+            }
+
+            return rect;
+        }
+
+        internal void DrawTextLabel(DrawingContext drawingContext, FormattedText text, Point textPosition)
+        {
+            if (TextBackground != null)
+            {
+                var textSize = new Size(text.Width, text.Height);
+                DrawTextBackground(drawingContext, new Rect(textPosition, textSize));
+            }
+
+            drawingContext.DrawText(text, textPosition);
+        }
+
+        internal void RenderTextLabel(DrawingContext drawingContext)
+        {
+            if (MeasureTextLabel() is { } label)
+            {
+                DrawTextLabel(drawingContext, label.Text, label.Position);
+            }
+        }
+
         /// <summary>Draw solid arrowheads over dashed lines, then the text label.</summary>
         protected override void Render(DrawingContext drawingContext)
         {
@@ -1127,21 +1209,14 @@ namespace Nodify.Avalonia.Connections
                 drawingContext.DrawGeometry(Fill, pen, _arrowheads);
             }
 
-            if (!string.IsNullOrEmpty(Text))
+            var editor = _editor ??= this.FindAncestorOfType<NodifyEditor>();
+            if (editor is { ShouldRenderConnectionLabelsInOverlay: true })
             {
-                var typeface = new Typeface(FontFamily, FontStyle, FontWeight, FontStretch);
-                var text = new FormattedText(Text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, typeface, FontSize, Foreground ?? Stroke);
-
-                (Vector sourceOffset, Vector targetOffset) = GetOffset();
-                var textPosition = GetTextPosition(text, Source + sourceOffset, Target + targetOffset);
-
-                if (TextBackground != null)
-                {
-                    var textSize = new Size(text.Width, text.Height);
-                    DrawTextBackground(drawingContext, new Rect(textPosition, textSize));
-                }
-
-                drawingContext.DrawText(text, textPosition);
+                editor.InvalidateConnectionLabelsOverlay();
+            }
+            else
+            {
+                RenderTextLabel(drawingContext);
             }
         }
 
